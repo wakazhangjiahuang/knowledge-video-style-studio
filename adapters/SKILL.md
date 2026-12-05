@@ -1,25 +1,31 @@
 ---
 name: knowledge-video-style-studio
-description: 为知识分享和口播视频从参考素材提取可复用 Markdown 风格，并将新口播稿、资料和风格转为动态 SHOTBOOK 分镜。用于接收知识口播工作台交接包、回传可导入的风格和分镜、生成 HyperFrames 渲染代码或检查已有 MP4 的客观指标。
+description: 从参考素材提取可复用的知识口播视频风格，或用新口播稿、资料和风格编排动态 SHOTBOOK。用于插画、Procreate 和 AI 知识视频的风格提取、分镜编排、工作台交接包往返，以及有工具时的渲染代码和成片指标校验。
 ---
 
 # 知识口播风格与分镜
 
-仓库为 `wakazhangjiahuang/knowledge-video-style-studio`。优先查找当前工作目录中的仓库。MCP 可用时用 `list_style_templates` 和 `get_style_spec` 读取当前本地模板，或按用户给定 ID 从 `templates/<style_id>/style_spec.md` 读取全文。提交或推送按当轮用户范围执行。
+先判断本轮要提取风格、编排新视频、修改交接包，还是核验成片。输入齐备时直接产出。仓库为 `wakazhangjiahuang/knowledge-video-style-studio`。[打开知识口播工作台](https://wakazhangjiahuang.github.io/knowledge-video-style-studio/)
 
-## 从参考视频提取风格
+## 读取本轮资料
 
-1. 用仓库 `scripts/analyze_video.py` 取得分辨率、帧率、切点、音画时长和音量指标。缺少可直接检查的图片时，可运行 `scripts/gpt_video_preprocess.py` 生成关键帧拼图与测量 JSON。结合可见证据判断色板、层级、安全区、A/B-roll 分工和卡型。证据不足的镜头动效标记待核。
-2. 按风格规格书体例输出 Markdown。个人安装使用 [内置体例](references/style_spec_template.md)，仓库使用 `adapters/references/style_spec_template.md`。固定视觉规格、相对动效、避坑条件和卡型菜单，保留镜头先后、绝对秒数、卡片数量及具体文案的自由度。
-3. 用另一段约 20 秒的脚本判断规格能否独立选卡和编排。有权入库时，通过 `save_style_template` 或工作台保存到 `templates/<style_id>/style_spec.md`。
+- 首选用户本轮提供的交接包、风格全文和口播原稿。处理已有交接包时保留包内当前风格，除非用户要求更换。
+- 内置 `magazine_collage`（商业杂志半调拼贴风，`references/example_magazine_collage_style.md`）和 `capsule_list`（磨砂玻璃胶囊列表风，`references/capsule_list_style.md`）。仓库原文件位于 `templates/<style_id>/style_spec.md`。有仓库工作目录或已连接的 `style-kb-mcp` 时可按 ID 查原文件或调用 `list_style_templates`、`get_style_spec`。用户指定的其他模板可读取本轮附件或授权链接。
+- ChatGPT 对话可以直接读附件、使用内置模板并回传文件。没有终端、MCP、视频解析或文件生成工具时，沿用相同数据契约。文件生成工具缺席时，交付完整 UTF-8 JSON 或 Markdown，并标明保存文件名。
 
-## 从脚本和风格编排视频
+## 从参考素材提取风格
 
-1. 读取 SHOTBOOK 数据契约。个人安装内置 `references/shotbook_schema.json`，仓库对应 `schemas/shotbook.schema.json`。接受完整交接包或明示的模板、口播稿和资料。分镜卡型由并列、对比、数据高亮、隐喻等语义决定。
-2. 原始口播稿作为字幕文字真值。使用 ASR 对齐时间，保留精确触发词；尚无音频时间戳时用 `start_ms: null` 和 `end_ms: null`。核对前保持 `ground_truth_script_aligned: false`。
-3. 保留项目、风格和镜头 ID，保留 `script_text`、`source_notes`、素材引用、画布及音频字段。输出 `SHOTBOOK.json`。按需产出 HyperFrames 兼容的 HTML/CSS/JS，单条渲染，优先 2D。需要新风格一并回传时输出完整交接包。
-4. 有成片时使用 `verify_video_output` 或仓库 `scripts/verify_video.py`。汇报实际检查的平均帧率、音轨、音画时长差、电平和可选字幕相似度。字幕逐字一致及逐帧恒定需要对应证据。
+1. 可用仓库的 `scripts/analyze_video.py` 读取视频客观指标，或用 `scripts/gpt_video_preprocess.py` 生成关键帧拼图与测量 JSON。只有 MP4 且当前宿主无法提取证据时，说明需要关键帧、切点数据和可用的字幕或时间码。能核对的视觉规则先做，缺证据的缓动、帧率和切点标为待核。
+2. 按 [风格规格书体例](references/style_spec_template.md) 写完整 Markdown，记录画布、色板、字阶、安全区、相对动效、A/B-roll 分工、卡型和避坑条件。镜头绝对时间、卡片数和原样片文案由新项目决定。
+3. 用另一段约 20 秒的口播脚本试选卡型，确认规格可独立复用。取得入库授权时可在本地工作台保存规格，或调用已连接的 `save_style_template`。
+
+## 从脚本编排或修改分镜
+
+1. 按 SHOTBOOK 契约（安装包内的 `references/shotbook_schema.json`，仓库的 `schemas/shotbook.schema.json`） 核对风格、口播稿与资料。保留口播稿原文作为字幕文字真值。ASR 提供时间，字幕文字回对原稿。
+2. 逐段按语义选择风格内的卡型。并列观点、对比、结论和操作步骤各用与内容匹配的画面。每镜的 `trigger_keyword` 应逐字对应原稿。缺已测音频时，`start_ms`、`end_ms` 为 `null`，`ground_truth_script_aligned` 为 `false`。
+3. 保留未要求修改的项目、风格和镜头 ID、音频与画布字段、原稿、资料引用、镜头 `payload` 及扩展字段。按本轮需求交付可导入的 `SHOTBOOK.json`，或带风格全文的 `knowledge-video-handoff.json`。
+4. 用户需要渲染时可产出 HyperFrames 兼容的 HTML/CSS/JS。有成片和探测能力时用 `verify_video_output` 或 `scripts/verify_video.py`。只汇报实际测得的平均帧率、音轨、音画时长差、电平和可选的字幕相似度。
 
 ## 工作台往返
 
-[交接契约](references/workbench-handoff.md) 定义 `knowledge-video-handoff.json`。接收时读入完整 `style.content` 和 `shotbook`，核对风格 ID 一致。处理后产出可由工作台导入的同版 JSON 或独立 SHOTBOOK；保留用户的原文、源引用及消耗到的扩展字段，说明媒体是否随包另交。
+按 [交接契约](references/workbench-handoff.md) 处理 `knowledge-video-handoff.json`。改过风格或从已有交接包继续时，回传完整同版包，并校验 `style.style_id == shotbook.style_id`。保留媒体引用，列出仍需要随项目交付的媒体文件。给出导回入口「Skill 交接 → 导入交接包或 SHOTBOOK.json」。本地保存、GitHub 提交与发布以当轮授权及宿主能力为准。

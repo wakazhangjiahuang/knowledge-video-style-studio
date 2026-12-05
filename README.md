@@ -4,6 +4,7 @@
 
 | 入口 | 可以完成 |
 | --- | --- |
+| ChatGPT 私有插件 | 从参考资料提取风格、从口播稿编排分镜、读写可下载的交接文件 |
 | GitHub 网页工作台 | 检索和预览风格，编辑、编排与导入导出，检查文本字幕字符错误率 |
 | Python 本地工作台 | 网页功能，本地保存模板与分镜草稿，检查 MP4 指标，提交风格模板 |
 | `style-kb-mcp` | 列出、读取、保存模板，运行成片质检 |
@@ -37,4 +38,8 @@ codex mcp get style-kb-mcp
 
 GitHub Pages 使用 **Deploy from a branch → main → /(root)**。网站入口为 [GitHub 网页工作台](https://wakazhangjiahuang.github.io/knowledge-video-style-studio/)。网页的编辑结果通过文件交接，本地服务负责写盘与成片校验。
 
-`adapters/SKILL.md` 是 Codex 适配入口。自定义 GPT 的原始指令在 [adapters/gpt_instructions.md](adapters/gpt_instructions.md)，关键帧预处理脚本在 [scripts/gpt_video_preprocess.py](scripts/gpt_video_preprocess.py)。
+## 在 ChatGPT 或 Codex 使用
+
+ChatGPT 选择「知识口播风格工作台」插件并上传口播原文、资料或网页交接包。两套预置模板随插件提供。详见 [ChatGPT 使用说明](adapters/gpt_instructions.md)。
+
+Codex 使用 `$knowledge-video-style-studio`。两端的任务规则来自 [同一份 Skill](adapters/SKILL.md)，并共用仓库模板和 SHOTBOOK 契约。发布插件更新时，从仓库运行 `python3 scripts/build_plugin.py /path/to/knowledge-video-style-studio.zip`，再更新已有插件。

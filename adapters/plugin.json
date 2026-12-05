@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "knowledge-video-style-studio",
+  "version": "1.0.0",
+  "description": "提取知识口播视频风格，用口播原稿和资料编排分镜，导出可导回工作台的交接包。",
+  "homepage": "https://wakazhangjiahuang.github.io/knowledge-video-style-studio/",
+  "repository": "https://github.com/wakazhangjiahuang/knowledge-video-style-studio",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "知识口播风格工作台",
+        "shortDescription": "提取风格、编排分镜、往返交接",
+        "longDescription": "服务插画、Procreate 和 AI 知识分享视频。内置两套完整风格规格，可从参考素材抽取新风格，或用口播稿和资料生成 SHOTBOOK。接收网页工作台交接包并回传继续编辑所需的 JSON。",
+        "category": "Creativity",
+        "defaultPrompt": [
+          "读取这份工作台交接包，按我指定的范围修改，保留风格和镜头 ID，回传完整交接包。",
+          "用我提供的口播稿和资料，按磨砂玻璃胶囊列表风编排分镜，输出可导入的 SHOTBOOK。",
+          "根据我提供的关键帧、切点和参考资料提取复用的口播视频风格规格。"
+        ]
+      }
+    }
+  }
+}
