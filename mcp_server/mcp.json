@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "style-kb-mcp": {
+      "command": "python3",
+      "args": [
+        "./mcp_server/style_kb_mcp.py"
+      ],
+      "description": "Local Knowledge Video Style KB & QA Gate MCP Server"
+    },
+    "editroom-optional-mac-only": {
+      "command": "/Applications/Editroom.app/Contents/MacOS/Editroom",
+      "args": [
+        "--mcp"
+      ],
+      "description": "Optional: Apple Silicon macOS 14+ only; requires Editroom.app open"
+    }
+  }
+}
