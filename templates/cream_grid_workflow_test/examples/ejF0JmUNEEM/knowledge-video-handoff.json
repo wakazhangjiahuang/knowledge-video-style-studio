@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "style": {
+    "style_id": "cream_grid_workflow_test",
+    "content": "# 米白网格流程演示 · 试跑风格规格\n\n## 依据与规格\n来源为 https://www.youtube.com/watch?v=ejF0JmUNEEM。画面抽检 00:08.6、00:26.6、00:53.2 和 01:10.9。\n16:9 横屏。背景是米白细网格，面板在纯白与近黑之间切换，红色用于故障、改动和进度。\n正文与标签清晰分层，文件名、时间码用等宽字。画面下方保留黑底字幕安全区，与卡片正文分开。\n实际观察帧能支持布局和对比关系。制作原始帧率、响度与真实毫秒级转场待提供媒体证据。\n\n## 卡型菜单\n| 卡型 | 触发语义 | 画面组织 |\n| --- | --- | --- |\n| desktop-problem | 解释痛点 | 以任务窗口与一条红色状态提示说明哪里返工 |\n| step-and-output | 介绍操作或参数 | 一侧用步骤标题导览，另一侧显示当前输出 |\n| waveform-status | 核对口播分段 | 黑底波形与白底段落卡对应，红色标当前段 |\n| review-and-revision | 确认局部修改 | 内容预览与修改范围并置，显示更新后状态 |\n\n## 节奏与验收\n章节先出现步骤或问题，再突出当前操作和产物。逐段长度与卡片数量由新稿语义和音频确定。\n可根据原稿词位加亮信息，缺少时长时保留触发词而不写入具体起止时间。验证字幕与原文逐字对应、当前步骤清晰、预览框与底部字幕无重叠。\n"
+  },
+  "shotbook": {
+    "project_id": "reference-ejF0JmUNEEM-procreate-test",
+    "style_id": "cream_grid_workflow_test",
+    "canvas": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30
+    },
+    "audio": {
+      "source_path": "",
+      "duration_sec": 0,
+      "target_lufs": -16,
+      "ground_truth_script_aligned": false
+    },
+    "script_text": "录 Procreate 笔刷教程，最容易卡在画面和口播反复对齐。先把下笔、变粗和收笔录成三个片段。再按动作拆分口播，逐段核对波形。最后只修改讲得不清楚的那一镜。",
+    "source_notes": "https://www.youtube.com/watch?v=ejF0JmUNEEM 为视觉参考。assets/procreate-brush-demo.mp4 为新稿的素材引用。",
+    "shots": [
+      {
+        "shot_id": "S01",
+        "role": "B-roll",
+        "archetype": "desktop-problem",
+        "start_ms": null,
+        "end_ms": null,
+        "trigger_keyword": "画面和口播反复对齐",
+        "payload": {
+          "problem": "反复拖动录屏和音轨"
+        }
+      },
+      {
+        "shot_id": "S02",
+        "role": "B-roll",
+        "archetype": "step-and-output",
+        "start_ms": null,
+        "end_ms": null,
+        "trigger_keyword": "录成三个片段",
+        "payload": {
+          "step": "录下三种笔触状态",
+          "outputs": [
+            "下笔",
+            "变粗",
+            "收笔"
+          ]
+        }
+      },
+      {
+        "shot_id": "S03",
+        "role": "B-roll",
+        "archetype": "waveform-status",
+        "start_ms": null,
+        "end_ms": null,
+        "trigger_keyword": "逐段核对波形",
+        "payload": {
+          "grouping": "按原稿动作分段，音轨待提供"
+        }
+      },
+      {
+        "shot_id": "S04",
+        "role": "B-roll",
+        "archetype": "review-and-revision",
+        "start_ms": null,
+        "end_ms": null,
+        "trigger_keyword": "只修改讲得不清楚的那一镜",
+        "payload": {
+          "scope": "当前镜头",
+          "asset": "assets/procreate-brush-demo.mp4"
+        }
+      }
+    ],
+    "acceptance_note": "30fps 是测试工程参数，与参照视频的原始帧率无关。"
+  }
+}

@@ -82,22 +82,41 @@ function selectDocument(id) {
   renderSpec(match.content);
 }
 
+function videoElement(example) {
+  if (example.youtube_id) {
+    const frame = node("iframe");
+    frame.title = example.title;
+    frame.loading = "lazy";
+    frame.allowFullscreen = true;
+    frame.allow = "encrypted-media; picture-in-picture";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.src = `https://www.youtube-nocookie.com/embed/${example.youtube_id}`;
+    return frame;
+  }
+  const video = node("video");
+  video.src = assetUrl(example.path);
+  video.controls = true;
+  video.playsInline = true;
+  video.preload = "metadata";
+  video.width = example.width;
+  video.height = example.height;
+  video.setAttribute("aria-label", example.title);
+  return video;
+}
+
 function renderVideos(style) {
   const videos = style.videos || [];
   byId("styleSamples").hidden = !videos.length;
   byId("styleVideos").replaceChildren(...videos.map(example => {
     const card = node("figure", undefined, "video-case");
-    const video = node("video");
-    video.src = assetUrl(example.path);
-    video.controls = true;
-    video.playsInline = true;
-    video.preload = "metadata";
-    video.width = example.width;
-    video.height = example.height;
-    video.setAttribute("aria-label", example.title);
+    const video = videoElement(example);
+    if (example.youtube_id) card.classList.add("external-video");
     const info = node("figcaption");
+    const metrics = [`${example.duration_sec} 秒`, `${example.width} × ${example.height}`];
+    if (example.fps) metrics.push(`${example.fps} fps`);
+    if (example.youtube_id) metrics.push("网页播放器观测");
     info.append(node("h4", example.title));
-    info.append(node("p", `${example.duration_sec} 秒 · ${example.width} × ${example.height} · ${example.fps} fps`, "muted"));
+    info.append(node("p", metrics.join(" · "), "muted"));
     const actions = node("div", undefined, "toolbar");
     const source = node("button", "查看本视频源稿", "secondary");
     source.onclick = () => {
@@ -105,13 +124,32 @@ function renderVideos(style) {
       byId("docBar").scrollIntoView({ block: "nearest" });
       byId("styleDocuments").querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
     };
-    const download = node("a", "下载原视频");
-    download.href = video.src;
-    download.download = "";
-    actions.append(source, download);
+    const link = node("a", example.youtube_id ? "在 YouTube 打开" : "下载原视频");
+    if (example.youtube_id) {
+      link.href = `https://www.youtube.com/watch?v=${example.youtube_id}`;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+    } else {
+      link.href = video.src;
+      link.download = "";
+    }
+    actions.append(source, link);
     info.append(actions);
     card.append(video, info);
     return card;
+  }));
+}
+
+function renderDownloads(style) {
+  const files = style.downloads || [];
+  byId("styleDeliverables").hidden = !files.length;
+  byId("styleDownloads").replaceChildren(...files.map(file => {
+    const item = node("li");
+    const link = node("a", file.label, "secondary");
+    link.href = assetUrl(file.path);
+    link.download = "";
+    item.append(link);
+    return item;
   }));
 }
 
@@ -123,6 +161,7 @@ function selectStyle(id) {
   status("styleTitle", titleOf(style));
   status("stylePath", style.path || `templates/${id}/style_spec.md`);
   renderVideos(style);
+  renderDownloads(style);
   selectDocument("standard");
   renderStyles();
   status("styleStatus", "");
@@ -303,7 +342,8 @@ async function init() {
     library ??= await request("./templates.json");
     for (const style of library.templates) styles.set(style.style_id, style);
     const requested = new URLSearchParams(location.search).get("style");
-    const withVideo = library.templates.find(template => template.videos?.length);
+    const withVideo = library.templates.find(template => template.videos?.some(video => video.path))
+      || library.templates.find(template => template.videos?.length);
     selectStyle(styles.has(requested) ? requested : (withVideo?.style_id || styles.keys().next().value));
     const local = library.mode === "local";
     status("mode", local ? "本地工作台" : "GitHub 网页工作台");

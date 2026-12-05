@@ -62,8 +62,9 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
             asset = template_asset(path.lstrip("/"))
         except ValueError:
             return self.send_json(404, {"error": "找不到模板资料。"})
-        if asset.suffix.lower() == ".md":
-            return self.send_data(200, asset.read_bytes(), "text/markdown")
+        content_type = {".md": "text/markdown", ".json": "application/json"}.get(asset.suffix.lower())
+        if content_type:
+            return self.send_data(200, asset.read_bytes(), content_type)
         if asset.suffix.lower() != ".mp4":
             return self.send_json(404, {"error": "此文件类型暂不可用。"})
         size = asset.stat().st_size

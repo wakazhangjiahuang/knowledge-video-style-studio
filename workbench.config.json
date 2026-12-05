@@ -40,6 +40,39 @@
           "path": "templates/capsule_list/sources/字体动画提示词.md"
         }
       ]
+    },
+    "cream_grid_workflow_test": {
+      "documents": [
+        {
+          "id": "pandatalk-youtube-observations",
+          "label": "参考视频观察稿",
+          "path": "templates/cream_grid_workflow_test/examples/ejF0JmUNEEM/reference_observations.md"
+        }
+      ],
+      "videos": [
+        {
+          "title": "一条指令，用你自己的声音做完整口播视频",
+          "youtube_id": "ejF0JmUNEEM",
+          "document_id": "pandatalk-youtube-observations",
+          "duration_sec": 88.661,
+          "width": 1280,
+          "height": 720
+        }
+      ],
+      "downloads": [
+        {
+          "label": "分镜试跑 · SHOTBOOK",
+          "path": "templates/cream_grid_workflow_test/examples/ejF0JmUNEEM/SHOTBOOK.json"
+        },
+        {
+          "label": "工作台交接包",
+          "path": "templates/cream_grid_workflow_test/examples/ejF0JmUNEEM/knowledge-video-handoff.json"
+        },
+        {
+          "label": "播放与验收数据",
+          "path": "templates/cream_grid_workflow_test/examples/ejF0JmUNEEM/reference_metrics.json"
+        }
+      ]
     }
   }
 }

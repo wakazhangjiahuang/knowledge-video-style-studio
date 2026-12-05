@@ -2,6 +2,7 @@
 """Build the static workbench library from templates and their source files."""
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -36,10 +37,23 @@ def template_library():
             raise ValueError(f"风格 {record['style_id']} 的文档 ID 重复或保留。")
         videos = entry.get("videos", [])
         for item in videos:
-            if template_asset(item["path"]).suffix.lower() != ".mp4" or item["document_id"] not in doc_ids:
-                raise ValueError(f"视频缺少有效 MP4 或对应源稿：{item['path']}")
+            if item["document_id"] not in doc_ids:
+                raise ValueError(f"视频缺少对应源稿：{item['title']}")
+            if "youtube_id" in item:
+                if "path" in item or not re.fullmatch(r"[A-Za-z0-9_-]{11}", item["youtube_id"]):
+                    raise ValueError(f"YouTube 视频 ID 无效：{item['title']}")
+            elif template_asset(item["path"]).suffix.lower() != ".mp4":
+                raise ValueError(f"视频文件必须为 MP4：{item['path']}")
+        downloads = entry.get("downloads", [])
+        for item in downloads:
+            download = template_asset(item["path"])
+            if download.suffix.lower() != ".json":
+                raise ValueError(f"交付附件必须为 JSON：{item['path']}")
+            json.loads(download.read_text(encoding="utf-8"))
         record["documents"] = documents
         record["videos"] = videos
+        if downloads:
+            record["downloads"] = downloads
     return records
 
 

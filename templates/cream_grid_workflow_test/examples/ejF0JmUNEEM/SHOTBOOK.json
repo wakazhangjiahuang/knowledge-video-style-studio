@@ -1,0 +1,70 @@
+{
+  "project_id": "reference-ejF0JmUNEEM-procreate-test",
+  "style_id": "cream_grid_workflow_test",
+  "canvas": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 30
+  },
+  "audio": {
+    "source_path": "",
+    "duration_sec": 0,
+    "target_lufs": -16,
+    "ground_truth_script_aligned": false
+  },
+  "script_text": "录 Procreate 笔刷教程，最容易卡在画面和口播反复对齐。先把下笔、变粗和收笔录成三个片段。再按动作拆分口播，逐段核对波形。最后只修改讲得不清楚的那一镜。",
+  "source_notes": "https://www.youtube.com/watch?v=ejF0JmUNEEM 为视觉参考。assets/procreate-brush-demo.mp4 为新稿的素材引用。",
+  "shots": [
+    {
+      "shot_id": "S01",
+      "role": "B-roll",
+      "archetype": "desktop-problem",
+      "start_ms": null,
+      "end_ms": null,
+      "trigger_keyword": "画面和口播反复对齐",
+      "payload": {
+        "problem": "反复拖动录屏和音轨"
+      }
+    },
+    {
+      "shot_id": "S02",
+      "role": "B-roll",
+      "archetype": "step-and-output",
+      "start_ms": null,
+      "end_ms": null,
+      "trigger_keyword": "录成三个片段",
+      "payload": {
+        "step": "录下三种笔触状态",
+        "outputs": [
+          "下笔",
+          "变粗",
+          "收笔"
+        ]
+      }
+    },
+    {
+      "shot_id": "S03",
+      "role": "B-roll",
+      "archetype": "waveform-status",
+      "start_ms": null,
+      "end_ms": null,
+      "trigger_keyword": "逐段核对波形",
+      "payload": {
+        "grouping": "按原稿动作分段，音轨待提供"
+      }
+    },
+    {
+      "shot_id": "S04",
+      "role": "B-roll",
+      "archetype": "review-and-revision",
+      "start_ms": null,
+      "end_ms": null,
+      "trigger_keyword": "只修改讲得不清楚的那一镜",
+      "payload": {
+        "scope": "当前镜头",
+        "asset": "assets/procreate-brush-demo.mp4"
+      }
+    }
+  ],
+  "acceptance_note": "30fps 是测试工程参数，与参照视频的原始帧率无关。"
+}

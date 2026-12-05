@@ -17,6 +17,44 @@
       "videos": []
     },
     {
+      "style_id": "cream_grid_workflow_test",
+      "title": "米白网格流程演示 · 试跑风格规格",
+      "path": "templates/cream_grid_workflow_test/style_spec.md",
+      "content": "# 米白网格流程演示 · 试跑风格规格\n\n## 依据与规格\n来源为 https://www.youtube.com/watch?v=ejF0JmUNEEM。画面抽检 00:08.6、00:26.6、00:53.2 和 01:10.9。\n16:9 横屏。背景是米白细网格，面板在纯白与近黑之间切换，红色用于故障、改动和进度。\n正文与标签清晰分层，文件名、时间码用等宽字。画面下方保留黑底字幕安全区，与卡片正文分开。\n实际观察帧能支持布局和对比关系。制作原始帧率、响度与真实毫秒级转场待提供媒体证据。\n\n## 卡型菜单\n| 卡型 | 触发语义 | 画面组织 |\n| --- | --- | --- |\n| desktop-problem | 解释痛点 | 以任务窗口与一条红色状态提示说明哪里返工 |\n| step-and-output | 介绍操作或参数 | 一侧用步骤标题导览，另一侧显示当前输出 |\n| waveform-status | 核对口播分段 | 黑底波形与白底段落卡对应，红色标当前段 |\n| review-and-revision | 确认局部修改 | 内容预览与修改范围并置，显示更新后状态 |\n\n## 节奏与验收\n章节先出现步骤或问题，再突出当前操作和产物。逐段长度与卡片数量由新稿语义和音频确定。\n可根据原稿词位加亮信息，缺少时长时保留触发词而不写入具体起止时间。验证字幕与原文逐字对应、当前步骤清晰、预览框与底部字幕无重叠。\n",
+      "documents": [
+        {
+          "id": "pandatalk-youtube-observations",
+          "label": "参考视频观察稿",
+          "path": "templates/cream_grid_workflow_test/examples/ejF0JmUNEEM/reference_observations.md",
+          "content": "# PandaTalk 口播视频 · 参考源稿与抽帧记录\n\n[一条指令，用你自己的声音做完整口播视频｜Antigravity + Qwen3-TTS + HyperFrames](https://www.youtube.com/watch?v=ejF0JmUNEEM)\n\n- 作者为 PandaTalk。网页播放器时长 88.661 秒，本次所见播放流尺寸为 1280 × 720。\n- 样片采用横版 16:9。抽检画面有米白细网格、白色信息卡、黑色预览或波形区、红色状态强调，以及画面底部的黑底字幕条。\n- 以下时间戳为播放器抽检位置。画面里的演示文件名、秒数和数值属于视频展示内容。\n\n## 关键帧与卡型对应\n\n| 视频时间 | 画面所见 | 复用到新稿的规则 | 风格卡型 |\n| --- | --- | --- | --- |\n| [00:08.612](https://www.youtube.com/watch?v=ejF0JmUNEEM&t=8s) | 暖白网格上并排脚本和录音窗口，下方是剪辑轨道，右侧叠一张耗时提示。波形与故障状态用红色强调。 | 用多窗口表现具体的返工链条。保留一个最醒目的状态或耗时提示，让观众先读懂问题。 | `desktop-problem` |\n| [00:26.590](https://www.youtube.com/watch?v=ejF0JmUNEEM&t=26s) | 左侧深色步骤卡标出输入与任务，右侧白色文件面板列出生成的脚本内容和简短状态。 | 将“现在做什么”放在一侧，将“实际得到什么”放在另一侧。文件名和状态形成第二层阅读线索。 | `step-and-output` |\n| [00:53.180](https://www.youtube.com/watch?v=ejF0JmUNEEM&t=53s) | 上方用一条深色主波形表现参考音频，下方用白卡拆分多个音频段，卡内有文件名、波形节拍和时长。 | 先交代共同的输入，再用每段一张卡展示分段结果。红色留给活跃段、时长或关键状态。 | `waveform-status` |\n| [01:10.907](https://www.youtube.com/watch?v=ejF0JmUNEEM&t=70s) | 上方是流程步骤条，左侧为带进度的深色预览框，右侧为红色描边的审片意见。画面同时呈现当前镜号与两项具体修改。 | 将修改意见与正在审查的镜头并置，标识改动对象、改动内容和后续需要联动的环节。 | `review-and-revision` |\n\n## 可作为风格规则的观察\n\n- **让卡片承担证据。** 文件名、波形、步骤和修改意见都有具体用途，关键卡片可以独立说明一个操作。\n- **用明暗组织阅读顺序。** 白卡放结构化内容，深色区承载当前步骤或媒体预览，红色聚焦异常与进度。\n- **画面层级先交代任务，再展示产物。** 新稿可以按“问题 → 操作 → 可检查的结果”组织，步骤数和时长跟着稿件调整。\n- **将字幕和画面信息分开。** 画面下方预留独立字幕区，窗口与信息卡避免占用字幕位置。\n\n## 本次试跑与可核验范围\n\n试跑采用一段新写的 Procreate 笔刷教程口播。四个镜头根据原稿词位分配上述卡型。测试画布设为 1920 × 1080、30 fps，起止时间留空，等待新音频对齐。新稿引用的录屏路径用于说明素材位置，须随制作项目提供实际文件。\n\n分镜通过 SHOTBOOK JSON Schema 校验。交接包在网页工作台实测导入并重新导出，结构化内容一致，保留了风格全文、原稿、素材引用、项目和镜头 ID，以及每镜参数。\n\nYouTube 播放器在本次检查时显示字幕不可用。原始素材帧率、完整切点、音画同步与响度等待 MP4 实测。抽检时间戳可用于复看画面。\n"
+        }
+      ],
+      "videos": [
+        {
+          "title": "一条指令，用你自己的声音做完整口播视频",
+          "youtube_id": "ejF0JmUNEEM",
+          "document_id": "pandatalk-youtube-observations",
+          "duration_sec": 88.661,
+          "width": 1280,
+          "height": 720
+        }
+      ],
+      "downloads": [
+        {
+          "label": "分镜试跑 · SHOTBOOK",
+          "path": "templates/cream_grid_workflow_test/examples/ejF0JmUNEEM/SHOTBOOK.json"
+        },
+        {
+          "label": "工作台交接包",
+          "path": "templates/cream_grid_workflow_test/examples/ejF0JmUNEEM/knowledge-video-handoff.json"
+        },
+        {
+          "label": "播放与验收数据",
+          "path": "templates/cream_grid_workflow_test/examples/ejF0JmUNEEM/reference_metrics.json"
+        }
+      ]
+    },
+    {
       "style_id": "magazine_collage",
       "title": "商业杂志半调拼贴风 · 风格模版规格书（style_spec.md）",
       "path": "templates/magazine_collage/style_spec.md",

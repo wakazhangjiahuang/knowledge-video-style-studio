@@ -1,8 +1,15 @@
 "use strict";
 
 function markdownInline(element, source) {
-  for (const token of source.split(/(`[^`]+`|\*\*[^*]+\*\*)/)) {
-    if (token.startsWith("`") && token.endsWith("`") && token.length > 1) {
+  for (const token of source.split(/(`[^`]+`|\*\*[^*]+\*\*|\[[^\]]+\]\(https?:\/\/[^\s)]+\))/i)) {
+    const link = token.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/i);
+    if (link) {
+      const anchor = node("a", link[1]);
+      anchor.href = link[2];
+      anchor.target = "_blank";
+      anchor.rel = "noopener noreferrer";
+      element.append(anchor);
+    } else if (token.startsWith("`") && token.endsWith("`") && token.length > 1) {
       element.append(node("code", token.slice(1, -1)));
     } else if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
       element.append(node("strong", token.slice(2, -2)));

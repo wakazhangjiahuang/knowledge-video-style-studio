@@ -1,0 +1,42 @@
+{
+  "source_url": "https://www.youtube.com/watch?v=ejF0JmUNEEM",
+  "video_id": "ejF0JmUNEEM",
+  "title": "一条指令，用你自己的声音做完整口播视频｜Antigravity + Qwen3-TTS + HyperFrames",
+  "creator": "PandaTalk",
+  "evidence": {
+    "metadata": "YouTube oEmbed 与网页播放页",
+    "duration_sec": 88.661,
+    "observed_playback_rendition": {
+      "width": 1280,
+      "height": 720,
+      "aspect_ratio": "16:9"
+    },
+    "frame_samples_sec": [
+      8.611801,
+      26.59,
+      53.18,
+      70.906666
+    ],
+    "captions_available_in_player": false
+  },
+  "original_media_metrics": {
+    "resolution": null,
+    "fps": null,
+    "scene_cuts_sec": null,
+    "av_drift_ms": null,
+    "loudness_lufs": null,
+    "subtitle_alignment": null,
+    "reason": "本轮通过 YouTube 网页播放器抽查。原始视频文件和字幕未提供。"
+  },
+  "workflow_acceptance": {
+    "style_id": "cream_grid_workflow_test",
+    "shot_count": 4,
+    "shotbook_schema_passed": true,
+    "workbench_roundtrip_content_equal": true,
+    "test_canvas": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30
+    }
+  }
+}

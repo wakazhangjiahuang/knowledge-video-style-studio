@@ -1,6 +1,6 @@
 # 知识口播风格库与交互工作台
 
-工作台用于从完整风格规格选定卡型、编排知识口播分镜，并把当前风格、口播原文、资料引用和分镜交给 Codex Skill。内置 `capsule_list` 和 `magazine_collage` 两套模板。
+工作台用于从完整风格规格选定卡型、编排知识口播分镜，并把当前风格、口播原文、资料引用和分镜交给 Codex Skill。提供 `capsule_list` 和 `magazine_collage` 两套预置模板，以及参考视频试跑档案。
 
 | 入口 | 可以完成 |
 | --- | --- |
@@ -35,8 +35,9 @@ codex mcp get style-kb-mcp
 
 - [商业杂志半调拼贴风](https://wakazhangjiahuang.github.io/knowledge-video-style-studio/workbench/?style=magazine_collage) 对应《AI 剪辑真相》原视频及[样例观察稿](templates/magazine_collage/examples/ai-editing-truth/source.md)。
 - [磨砂玻璃胶囊列表风](https://wakazhangjiahuang.github.io/knowledge-video-style-studio/workbench/?style=capsule_list) 保留[字体动画提示词原稿](templates/capsule_list/sources/字体动画提示词.md)及标准风格规格。
+- [米白网格流程演示](https://wakazhangjiahuang.github.io/knowledge-video-style-studio/workbench/?style=cream_grid_workflow_test) 对应 PandaTalk 的 YouTube 参考视频、标准风格规格、四个抽检时间点，以及四镜头试跑分镜、交接包和验收数据。
 
-新增样片时，把 MP4 与源稿存入 `templates/<style_id>/examples/<sample_id>/`，在 [workbench.config.json](workbench.config.json) 的 `style_evidence` 将视频的 `document_id` 对应到 Markdown 源稿，再重建索引。
+新增样片时，把 MP4 或源稿存入 `templates/<style_id>/examples/<sample_id>/`，在 [workbench.config.json](workbench.config.json) 的 `style_evidence` 将视频的 `document_id` 对应到 Markdown 源稿。YouTube 样片填写 `youtube_id`，分镜与交接附件填写 `downloads`，再重建索引。
 
 ## 使用和维护
 

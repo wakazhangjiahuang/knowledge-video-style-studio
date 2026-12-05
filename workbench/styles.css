@@ -109,3 +109,10 @@ summary { cursor: pointer; color: var(--accent); }
   .video-case figcaption .toolbar { display: grid; justify-items: start; }
   .markdown td, .markdown th { min-width: 86px; }
 }
+
+.external-video { grid-template-columns: 1fr; }
+.external-video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: var(--ink); }
+.style-deliverables { margin: 12px 0 0; }
+.style-deliverables h3 { margin: 0 0 8px; font-size: 14px; }
+.style-deliverables ul { display: flex; flex-wrap: wrap; gap: 7px; list-style: none; margin: 0; padding: 0; }
+.style-deliverables a { display: inline-block; border: 1px solid var(--line); border-radius: 4px; padding: 5px 9px; font-size: 13px; }
