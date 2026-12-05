@@ -22,6 +22,7 @@ ASSETS = {
     "styles.css": "text/css",
     "jiyu-theme.css": "text/css",
     "markdown.js": "text/javascript",
+    "pipeline.css": "text/css",
     "templates.json": "application/json",
 }
 
@@ -48,6 +49,20 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         if path == "/api/shotbook":
             data = json.loads(SHOTBOOK.read_text(encoding="utf-8")) if SHOTBOOK.exists() else {"shots": []}
             return self.send_json(200, data)
+        public = {
+            "/": ("index.html", "text/html"),
+            "/index.html": ("index.html", "text/html"),
+            "/pipeline/": ("pipeline/index.html", "text/html"),
+            "/pipeline/index.html": ("pipeline/index.html", "text/html"),
+            "/downloads/knowledgevideopipelinearchitecturea4.pdf": ("downloads/knowledgevideopipelinearchitecturea4.pdf", "application/pdf"),
+            "/downloads/stage-a-style-kit.zip": ("downloads/stage-a-style-kit.zip", "application/zip"),
+            "/downloads/stage-b-production-kit.zip": ("downloads/stage-b-production-kit.zip", "application/zip"),
+        }
+        if path in public:
+            file, content_type = public[path]
+            if (ROOT / file).is_file():
+                return self.send_data(200, (ROOT / file).read_bytes(), content_type)
+            return self.send_json(404, {"error": "请从项目主页下载此文件。"})
         asset = path.removeprefix("/workbench/") if path.startswith("/workbench/") else path.lstrip("/")
         asset = asset or "index.html"
         if asset in ASSETS:

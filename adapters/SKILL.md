@@ -24,7 +24,7 @@ description: 从参考素材提取可复用的知识口播视频风格，或用�
 1. 按 SHOTBOOK 契约（安装包内的 `references/shotbook_schema.json`，仓库的 `schemas/shotbook.schema.json`） 核对风格、口播稿与资料。保留口播稿原文作为字幕文字真值。ASR 提供时间，字幕文字回对原稿。
 2. 逐段按语义选择风格内的卡型。并列观点、对比、结论和操作步骤各用与内容匹配的画面。每镜的 `trigger_keyword` 应逐字对应原稿。缺已测音频时，`start_ms`、`end_ms` 为 `null`，`ground_truth_script_aligned` 为 `false`。
 3. 保留未要求修改的项目、风格和镜头 ID、音频与画布字段、原稿、资料引用、镜头 `payload` 及扩展字段。按本轮需求交付可导入的 `SHOTBOOK.json`，或带风格全文的 `knowledge-video-handoff.json`。
-4. 用户需要渲染时可产出 HyperFrames 兼容的 HTML/CSS/JS。有成片和探测能力时用 `verify_video_output` 或 `scripts/verify_video.py`。只汇报实际测得的平均帧率、音轨、音画时长差、电平和可选的字幕相似度。
+4. 用户需要渲染时可产出 HyperFrames 兼容的 HTML/CSS/JS。有成片和探测能力时用 `verify_video_output` 或 `scripts/verify_video.py`。汇报实际测得的帧间隔、平均帧率、音轨、音画时长差、LUFS 与字幕字符差异。缺少字幕、截帧或人工审核时，逐项注明待补的证据。
 
 ## 工作台往返
 

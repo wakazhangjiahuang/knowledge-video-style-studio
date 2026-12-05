@@ -38,7 +38,7 @@ TOOLS = [
     },
     {
         "name": "verify_video_output",
-        "description": "Run QA Gate B (average FPS, audio presence and duration difference, audio levels, optional subtitle similarity) on an MP4.",
+        "description": "Measure video frame timing, audio duration difference and integrated LUFS. Compare delivery subtitles when both the approved script and SRT are supplied.",
         "inputSchema": {
             "type": "object",
             "required": ["mp4_path"],

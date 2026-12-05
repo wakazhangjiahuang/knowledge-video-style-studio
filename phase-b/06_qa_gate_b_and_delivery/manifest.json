@@ -1,0 +1,6 @@
+{
+  "module_id": "06_qa_gate_b_and_delivery",
+  "stage": "Independent verification Gate B",
+  "purpose": "Measure constant frame timing, duration difference, and integrated LUFS. Compare delivery SRT at CER=0 and extract frames for manual review.",
+  "upstream_github": []
+}

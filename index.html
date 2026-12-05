@@ -3,8 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>知识口播工作台</title>
-  <meta http-equiv="refresh" content="0; url=./workbench/">
+  <title>知识口播视频生产工作台</title>
+  <link rel="stylesheet" href="./workbench/styles.css">
+  <link rel="stylesheet" href="./workbench/jiyu-theme.css">
+  <link rel="stylesheet" href="./workbench/pipeline.css">
 </head>
-<body><p><a href="./workbench/">打开知识口播工作台</a></p></body>
+<body>
+  <header class="masthead"><div class="wrap masthead-inner">
+    <a class="brand" href="./">知识口播工作台</a>
+    <a href="https://github.com/wakazhangjiahuang/knowledge-video-style-studio">GitHub 主仓库</a>
+  </div></header>
+  <main class="wrap">
+    <section class="page-heading hero overview">
+      <h1>知识口播视频生产工作台</h1>
+      <p>从参考片提取可复用的风格，再用新稿和真实音轨完成分镜、渲染与验收。</p>
+      <div class="toolbar"><a href="./downloads/knowledgevideopipelinearchitecturea4.pdf">查看全链路架构图 · PDF</a></div>
+    </section>
+    <section class="columns" aria-label="阶段入口">
+      <article class="card stage-card">
+        <h2>阶段 A · 参考片与风格规格</h2>
+        <p>查看风格档案和样片证据，编辑或导出标准规格。通过陌生稿冷启动校验后，把风格交给阶段 B。</p>
+        <div class="toolbar">
+          <a class="phase-button" href="./workbench/">打开阶段 A</a>
+          <a href="./downloads/stage-a-style-kit.zip" download>下载阶段 A 工具包</a>
+        </div>
+      </article>
+      <article class="card stage-card">
+        <h2>阶段 B · 动态口播生产</h2>
+        <p>接收风格和新稿，按音轨编排分镜。网页可编辑和交接，本地可做字幕对齐、串行渲染和成片检测。</p>
+        <div class="toolbar">
+          <a class="phase-button" href="./pipeline/">打开阶段 B</a>
+          <a href="./downloads/stage-b-production-kit.zip" download>下载阶段 B 生产包</a>
+        </div>
+      </article>
+    </section>
+    <section class="card handoff-flow">
+      <h2>两阶段怎么交接</h2>
+      <dl>
+        <div><dt>风格规格</dt><dd>阶段 A 的 <code>style_spec.md</code> 记录视觉和相对节奏，镜头数量与时间由新稿和音轨决定。</dd></div>
+        <div><dt>交接包</dt><dd>在阶段 B 导出 <code>knowledge-video-handoff.json</code>，含风格全文、新稿、素材引用与分镜。可导回继续编排。</dd></div>
+        <div><dt>成片证据</dt><dd>阶段 B 保存成片、字幕、截帧与量测结果，经人工终审后归档。</dd></div>
+      </dl>
+    </section>
+  </main>
+</body>
 </html>

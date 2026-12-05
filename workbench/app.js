@@ -2,7 +2,14 @@
 
 const byId = id => document.getElementById(id);
 const value = id => byId(id).value;
-const status = (id, message) => { byId(id).textContent = message; };
+const status = (id, message) => {
+  const element = byId(id);
+  if (element) element.textContent = message;
+};
+const production = document.body.dataset.phase === "b";
+const transferKey = "knowledge-video-workbench/phase-handoff";
+const phaseUrl = name => new URL(name === "b" ? "../pipeline/" : "../workbench/", location.href);
+const handoffExample = "templates/cream_grid_workflow_test/examples/ejF0JmUNEEM/knowledge-video-handoff.json";
 const object = data => data && typeof data === "object" && !Array.isArray(data);
 const styleIdPattern = /^[\p{L}\p{N}_-]{1,80}$/u;
 const styles = new Map();
@@ -32,6 +39,7 @@ function showTab(id) {
     byId(button.dataset.tab).hidden = !current;
   }
   if (id === "qa" && !value("truth")) byId("truth").value = value("script");
+  if (id === "shotbook") refreshProductionStyle();
 }
 
 function titleOf(style) {
@@ -178,8 +186,12 @@ function putStyle(id, content) {
   if (!styleIdPattern.test(id)) throw Error("请使用有效的风格 ID。");
   if (typeof content !== "string" || !content.trim()) throw Error("风格 Markdown 不能为空。");
   styles.set(id, { ...styles.get(id), style_id: id, content });
-  byId("styleSearch").value = "";
-  selectStyle(id);
+  if (production) {
+    refreshStyleOptions();
+  } else {
+    byId("styleSearch").value = "";
+    selectStyle(id);
+  }
 }
 
 async function request(url, data) {
@@ -193,6 +205,7 @@ async function request(url, data) {
 }
 
 function payload() {
+  if (!production) return shotbook;
   return {
     ...shotbook,
     project_id: value("projectId").trim(), style_id: value("shotStyle").trim(),
@@ -221,6 +234,7 @@ function loadShotbook(data) {
     return { ...shot, payload: object(shot.payload) ? shot.payload : {} };
   });
   shotbook = next;
+  if (!production) return;
   byId("projectId").value = next.project_id;
   byId("shotStyle").value = next.style_id;
   byId("script").value = next.script_text;
@@ -231,6 +245,7 @@ function loadShotbook(data) {
   const { width, height, fps } = next.canvas;
   status("canvasSize", `${width} × ${height} · ${fps} fps`);
   renderShots();
+  refreshProductionStyle();
 }
 
 function editField(label, key, shot, kind = "text") {
@@ -322,7 +337,7 @@ function downloadJSON(name, data) {
 }
 
 function action(id, statusId, handler) {
-  byId(id).addEventListener("click", async () => {
+  listen(id, "click", async () => {
     try {
       status(statusId, "");
       await handler();
@@ -332,54 +347,134 @@ function action(id, statusId, handler) {
   });
 }
 
+function refreshStyleOptions() {
+  const options = [...styles.values()].map(style => {
+    const option = node("option", titleOf(style));
+    option.value = style.style_id;
+    return option;
+  });
+  byId("styleOptions").replaceChildren(...options);
+}
+
+function refreshProductionStyle() {
+  const style = styles.get(value("shotStyle").trim());
+  status("selectedStyleSummary", style ? titleOf(style) : "可选当前风格库，或导入带有风格全文的交接包。");
+  renderMarkdown(byId("productionStyle"), style?.content || "请在输入与交接中选定风格。");
+  const total = shotbook.shots.length;
+  const untimed = shotbook.shots.filter(shot => shot.start_ms == null || shot.end_ms == null).length;
+  status("draftSummary", total ? `${total} 个镜头，${untimed} 个待填时间` : "从新稿语义出发添加镜头。");
+}
+
+function loadBundle(data) {
+  if (object(data) && "schema_version" in data) {
+    const {style} = data;
+    if (data.schema_version !== 1 || !object(style) || typeof style.style_id !== "string" ||
+        !styleIdPattern.test(style.style_id) || typeof style.content !== "string" ||
+        !style.content.trim() || style.style_id !== data.shotbook?.style_id) {
+      throw Error("交接包版本或风格 ID 不匹配，或缺少风格全文。");
+    }
+    loadShotbook(data.shotbook);
+    putStyle(style.style_id, style.content);
+  } else {
+    loadShotbook(data);
+    if (!production && styles.has(shotbook.style_id)) selectStyle(shotbook.style_id);
+  }
+  if (production) refreshProductionStyle();
+}
+
+function buildBundle(data, style) {
+  if (!style?.content.trim()) throw Error("请先选定风格或导入含风格全文的交接包。");
+  return {
+    schema_version: 1,
+    style: { style_id: style.style_id, content: style.content },
+    shotbook: data
+  };
+}
+
+function passToPhase(name, data, style) {
+  const destination = phaseUrl(name);
+  const bundle = buildBundle(data, style);
+  sessionStorage.setItem(transferKey, JSON.stringify({target:name, bundle}));
+  destination.searchParams.set("style", style.style_id);
+  location.href = destination.href;
+}
+
+function acceptTransfer() {
+  const transfer = JSON.parse(sessionStorage.getItem(transferKey) || "null");
+  if (!transfer || transfer.target !== document.body.dataset.phase) return;
+  sessionStorage.removeItem(transferKey);
+  loadBundle(transfer.bundle);
+  status("handoffStatus", `已接收风格和 ${shotbook.shots.length} 个镜头。`);
+  if (!production) byId("handoffStatus").closest("details").open = true;
+}
+
 async function init() {
   loadShotbook(defaultShotbook);
-  let library;
   try {
-    if (["127.0.0.1", "localhost"].includes(location.hostname)) {
-      library = await request("/api/templates").catch(() => null);
-    }
-    library ??= await request("./templates.json");
+    const canUseLocal = ["127.0.0.1", "localhost"].includes(location.hostname);
+    const liveLibrary = canUseLocal ? await request("/api/templates").catch(() => null) : null;
+    const library = liveLibrary ?? await request(assetUrl("workbench/templates.json"));
     for (const style of library.templates) styles.set(style.style_id, style);
     const requested = new URLSearchParams(location.search).get("style");
     const withVideo = library.templates.find(template => template.videos?.some(video => video.path))
       || library.templates.find(template => template.videos?.length);
-    selectStyle(styles.has(requested) ? requested : (withVideo?.style_id || styles.keys().next().value));
+    if (production) {
+      refreshStyleOptions();
+      if (library.mode === "local") {
+        const saved = await request("/api/shotbook");
+        if (saved.project_id || saved.shots?.length) loadShotbook(saved);
+      }
+      if (!shotbook.style_id && styles.has(requested)) byId("shotStyle").value = requested;
+      refreshProductionStyle();
+    } else if (styles.size) {
+      selectStyle(styles.has(requested) ? requested : (withVideo?.style_id || styles.keys().next().value));
+    }
     const local = library.mode === "local";
     status("mode", local ? "本地工作台" : "GitHub 网页工作台");
     for (const control of document.querySelectorAll("[data-local]")) control.hidden = !local;
-    if (local) {
-      const saved = await request("/api/shotbook");
-      if (saved.project_id || saved.shots?.length) loadShotbook(saved);
+    try {
+      acceptTransfer();
+    } catch (error) {
+      status("handoffStatus", error.message);
     }
+    for (const control of document.querySelectorAll("[data-after-load]")) control.disabled = false;
   } catch (error) {
-    status("mode", "加载数据时发生错误");
-    status("styleStatus", error.message);
+    status("mode", "风格库加载失败");
+    status(production ? "handoffStatus" : "styleStatus", error.message);
   }
 }
 
-for (const button of document.querySelectorAll("nav [data-tab]")) {
-  button.onclick = () => showTab(button.dataset.tab);
+function listen(id, event, handler) {
+  byId(id)?.addEventListener(event, handler);
 }
-document.querySelector(".brand").onclick = event => {
-  event.preventDefault();
-  showTab("kb");
-};
 
-byId("styleSearch").oninput = renderStyles;
-byId("toggleEditor").onclick = () => setEditor(byId("styleEditor").hidden);
-byId("styleEditor").oninput = () => {
+const initialTab = location.hash.slice(1);
+if (production) {
+  if (["handoff", "shotbook", "qa"].includes(initialTab)) showTab(initialTab);
+  for (const button of document.querySelectorAll("nav [data-tab]")) {
+    button.onclick = () => showTab(button.dataset.tab);
+  }
+} else if (["handoff", "shotbook", "qa"].includes(initialTab)) {
+  const destination = phaseUrl("b");
+  destination.search = location.search;
+  destination.hash = initialTab;
+  location.replace(destination.href);
+}
+
+listen("styleSearch", "input", renderStyles);
+listen("toggleEditor", "click", () => setEditor(byId("styleEditor").hidden));
+listen("styleEditor", "input", () => {
   if (!selectedStyle) return;
   const style = styles.get(selectedStyle);
   style.content = value("styleEditor");
   status("styleTitle", titleOf(style));
   renderSpec(style.content);
   renderStyles();
-};
+});
 action("useStyle", "styleStatus", () => {
   if (!selectedStyle) throw Error("请选择风格。");
-  byId("shotStyle").value = selectedStyle;
-  showTab("shotbook");
+  const current = shotbook.style_id === selectedStyle ? shotbook : defaultShotbook;
+  passToPhase("b", {...current, style_id: selectedStyle}, styles.get(selectedStyle));
 });
 action("exportStyle", "styleStatus", () => {
   if (!selectedStyle || !value("styleEditor").trim()) throw Error("请选择风格并填写规格。");
@@ -391,7 +486,7 @@ action("copyStyle", "styleStatus", () => {
   putStyle(id, value("styleEditor"));
   status("styleStatus", "已建立新风格草稿。");
 });
-byId("styleFile").onchange = async event => {
+listen("styleFile", "change", async event => {
   const file = event.target.files[0];
   if (!file) return;
   try {
@@ -404,13 +499,13 @@ byId("styleFile").onchange = async event => {
   } finally {
     event.target.value = "";
   }
-};
+});
 action("saveStyle", "styleStatus", async () => {
   const saved = await request("/api/templates", { style_id: selectedStyle, content: value("styleEditor") });
   status("styleStatus", `已保存到 ${saved.path}`);
 });
 
-byId("addShot").onclick = () => {
+listen("addShot", "click", () => {
   let id;
   do { id = `S${String(++shotSequence).padStart(2, "0")}`; }
   while (shotbook.shots.some(shot => shot.shot_id === id));
@@ -419,45 +514,66 @@ byId("addShot").onclick = () => {
     start_ms: null, end_ms: null, payload: {}
   });
   renderShots();
-};
+  refreshProductionStyle();
+});
 action("saveShotbook", "shotStatus", async () => {
   const saved = await request("/api/shotbook", payload());
   status("shotStatus", `已保存草稿 ${saved.path}`);
 });
 action("exportShotbook", "shotStatus", () => downloadJSON("SHOTBOOK.json", readyShotbook()));
-action("exportBundle", "handoffStatus", () => {
+action("exportBundle", "shotStatus", () => {
   const data = readyShotbook();
-  const style = styles.get(data.style_id);
-  if (!style?.content.trim()) throw Error("请先在风格库选定或导入此分镜使用的风格。");
-  downloadJSON("knowledge-video-handoff.json", {
-    schema_version: 1, style: { style_id: style.style_id, content: style.content }, shotbook: data
-  });
+  downloadJSON("knowledge-video-handoff.json", buildBundle(data, styles.get(data.style_id)));
 });
-byId("importFile").onchange = async event => {
+listen("importFile", "change", async event => {
   const file = event.target.files[0];
   if (!file) return;
   try {
-    const data = JSON.parse(await file.text());
-    if (object(data) && "schema_version" in data) {
-      const style = data.style;
-      if (data.schema_version !== 1 || !object(style) || typeof style.style_id !== "string" ||
-          !styleIdPattern.test(style.style_id) || typeof style.content !== "string" ||
-          !style.content.trim() || style.style_id !== data.shotbook?.style_id) {
-        throw Error("交接包版本或风格 ID 不匹配，或缺少风格全文。");
-      }
-      loadShotbook(data.shotbook);
-      putStyle(style.style_id, style.content);
-    } else {
-      loadShotbook(data);
-      if (styles.has(shotbook.style_id)) selectStyle(shotbook.style_id);
-    }
-    status("handoffStatus", `已导入 ${shotbook.shots.length} 个镜头，可在分镜编排中继续编辑。`);
+    loadBundle(JSON.parse(await file.text()));
+    status("handoffStatus", `已导入 ${shotbook.shots.length} 个镜头。可将当前风格和草稿带入阶段 B 继续编辑。`);
   } catch (error) {
     status("handoffStatus", error.message);
   } finally {
     event.target.value = "";
   }
-};
+});
+action("loadExample", "handoffStatus", async () => {
+  loadBundle(await request(assetUrl(handoffExample)));
+  status("handoffStatus", `已载入真实案例的 ${shotbook.shots.length} 个草稿镜头。`);
+});
+listen("openShotbook", "click", () => showTab("shotbook"));
+listen("shotStyle", "input", refreshProductionStyle);
+listen("shots", "input", refreshProductionStyle);
+listen("shots", "change", refreshProductionStyle);
+listen("backToStyles", "click", event => {
+  const data = payload();
+  const style = styles.get(data.style_id);
+  if (!style) return;
+  event.preventDefault();
+  try {
+    passToPhase("a", data, style);
+  } catch (error) {
+    status("handoffStatus", error.message);
+    showTab("handoff");
+  }
+});
+
+action("checkTiming", "shotStatus", () => {
+  const data = readyShotbook();
+  if (!data.script_text.trim() || !data.audio.source_path.trim() || !(data.audio.duration_sec > 0)) {
+    throw Error("先填确认稿、音轨引用和实测总时长。可继续导出草稿交接。");
+  }
+  const limit = Math.round(data.audio.duration_sec * 1000);
+  let previousEnd = 0;
+  for (const shot of data.shots) {
+    if (shot.start_ms == null || shot.end_ms == null) throw Error(`镜头 ${shot.shot_id} 等待实测时间。`);
+    if (shot.start_ms < previousEnd) throw Error(`镜头 ${shot.shot_id} 与前镜重叠或顺序错误。`);
+    if (shot.end_ms > limit) throw Error(`镜头 ${shot.shot_id} 超过实测音频总时长 ${limit} ms。`);
+    previousEnd = shot.end_ms;
+  }
+  const alignment = data.audio.ground_truth_script_aligned ? "已标记字幕人工对齐" : "字幕人工对齐待确认";
+  status("shotStatus", `通过 ${data.shots.length} 镜头时间轴检查。末镜 ${previousEnd} ms，音轨 ${limit} ms。${alignment}。`);
+});
 
 function editDistance(source, target) {
   let row = Array.from({ length: target.length + 1 }, (_, index) => index);
@@ -472,9 +588,12 @@ function editDistance(source, target) {
 }
 
 action("compare", "diffResult", () => {
-  const normalize = id => Array.from(value(id).toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""));
-  const truth = normalize("truth");
-  const hypothesis = normalize("hypothesis");
+  const normalize = text => Array.from(text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""));
+  const truth = normalize(value("truth"));
+  const subtitles = value("hypothesis").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n")
+    .replace(/^\s*\d+[^\S\n]*\n(?=[^\S\n]*\d{2}:\d{2}:\d{2}[,.]\d{3}\s*-->)/gm, "")
+    .replace(/^\s*\d{2}:\d{2}:\d{2}[,.]\d{3}\s*-->.*$/gm, "");
+  const hypothesis = normalize(subtitles);
   if (!truth.length || !hypothesis.length) throw Error("请输入口播稿原文和识别文本。");
   const errors = editDistance(truth, hypothesis);
   status("diffResult", `字符错误率 ${(errors / truth.length * 100).toFixed(2)}% · ${errors} 处编辑 / 原稿 ${truth.length} 字`);

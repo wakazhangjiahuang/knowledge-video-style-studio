@@ -1,0 +1,48 @@
+:root { --accent-bg: #f9eeeb; --muted: #606067; }
+.stage-nav { gap: 18px; padding-top: 8px; }
+.stage-nav a {
+  padding: 9px 0;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  font-weight: 650;
+}
+.stage-nav a[aria-current] { color: var(--accent); border-color: var(--accent); }
+.overview { padding: 42px 0 22px; }
+.stage-card { padding: clamp(17px, 4vw, 30px); }
+.stage-card h2 { font-size: 21px; }
+.stage-card p, .handoff-flow dl { margin: 10px 0 0; }
+.stage-card .toolbar { gap: 15px; margin: 17px 0 0; }
+.phase-button {
+  color: white;
+  background: var(--accent);
+  padding: 7px 12px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 650;
+}
+.flow-guide {
+  margin: 14px 0;
+  padding: 11px 15px;
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+.flow-guide li + li { margin-top: 7px; }
+.flow-guide .toolbar { gap: 15px; margin-bottom: 0; }
+.handoff-flow { margin-top: 20px; }
+.handoff-flow dl > div {
+  display: grid;
+  grid-template-columns: minmax(100px, 130px) minmax(0, 1fr);
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.handoff-flow dt { font-weight: 700; }
+.handoff-flow dd { margin: 0; overflow-wrap: anywhere; }
+#productionStyle { overflow-wrap: anywhere; }
+#draftSummary { min-height: 1.6em; }
+footer { padding-top: 12px; }
+@media (max-width: 530px) {
+  .overview { padding-top: 16px; }
+  .handoff-flow dl > div { grid-template-columns: 1fr; }
+}

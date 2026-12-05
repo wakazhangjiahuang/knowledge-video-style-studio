@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>口播生产与验收 · 知识口播工作台</title>
+  <link rel="stylesheet" href="../workbench/styles.css">
+  <link rel="stylesheet" href="../workbench/jiyu-theme.css">
+  <link rel="stylesheet" href="../workbench/pipeline.css">
+  <script src="../workbench/markdown.js" defer></script>
+  <script src="../workbench/app.js" defer></script>
+</head>
+<body data-phase="b">
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="brand" href="../">知识口播工作台</a>
+      <span id="mode" class="mode" role="status">正在读取模板</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="stage-nav" aria-label="阶段导航">
+      <a href="../workbench/" id="backToStyles">阶段 A · 风格建模</a>
+      <a href="./" aria-current="page">阶段 B · 口播生产</a>
+    </nav>
+    <div class="page-heading hero">
+      <h1>阶段 B · 动态口播生产</h1>
+      <p>带入风格规格和新稿，以实际音轨确定时长，完成分镜、渲染和验收。</p>
+      <div class="toolbar">
+        <a href="../downloads/stage-b-production-kit.zip" download>下载阶段 B 生产包</a>
+        <a href="../downloads/knowledgevideopipelinearchitecturea4.pdf">查看原架构图</a>
+      </div>
+    </div>
+    <nav aria-label="生产步骤">
+      <button data-tab="handoff" aria-current="page">输入与交接</button>
+      <button data-tab="shotbook">动态分镜</button>
+      <button data-tab="qa">渲染与验收</button>
+    </nav>
+    <section id="handoff">
+      <div class="page-heading"><h2>输入与交接</h2><p>先确认字幕原稿、素材和实测音轨。未提供音轨时可先用关键词编排草稿。</p></div>
+      <div class="columns">
+        <div class="card">
+          <h2>口播、音轨与资料</h2>
+          <label for="projectId">项目 ID</label><input id="projectId" placeholder="例如 procreate-lesson-01">
+          <label for="shotStyle">风格 ID</label><input id="shotStyle" list="styleOptions" autocomplete="off"><datalist id="styleOptions"></datalist>
+          <p class="muted" id="selectedStyleSummary"></p>
+          <label for="script">口播稿原文</label><textarea id="script" rows="6"></textarea>
+          <label for="sources">资料源与素材引用</label><textarea id="sources" rows="5"></textarea>
+          <details class="manage" open>
+            <summary>音频与画布</summary>
+            <label for="audioPath">音频文件或素材引用</label><input id="audioPath">
+            <label for="audioDuration">音频时长（秒）</label><input id="audioDuration" type="number" min="0" step="any">
+            <label class="check"><input id="aligned" type="checkbox"> 已核对字幕与口播稿</label>
+            <div id="canvasSize" class="muted"></div>
+          </details>
+        </div>
+        <div class="card">
+          <h2>导入或试跑</h2>
+          <label for="importFile">导入交接包或 SHOTBOOK.json</label>
+          <input type="file" id="importFile" accept=".json,application/json">
+          <div class="toolbar">
+            <button class="secondary" id="loadExample" data-after-load disabled>载入四镜头试跑</button>
+            <button id="openShotbook">开始分镜</button>
+          </div>
+          <p class="muted">示例来自已有米白网格流程演示，保留四镜头结构，时间等待真实音轨。</p>
+          <p id="handoffStatus" class="status" role="status"></p>
+          <details class="manage">
+            <summary>本地处理说明</summary>
+            <p>解压生产包，在终端运行 <code>python3 workbench/server.py</code>，再打开 <code>http://127.0.0.1:8787/pipeline/</code>。ASR 对齐和 HyperFrames 渲染使用生产包内的本地命令。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section id="shotbook" hidden>
+      <div class="page-heading"><h2>动态分镜</h2><p>按新稿语义选择卡型，依据关键词和真实音轨填写时间。风格规格提供卡型选择依据。</p></div>
+      <div class="columns">
+        <div class="card">
+          <div class="detail-heading"><h2>镜头</h2><button class="secondary" id="addShot">新增镜头</button></div>
+          <div id="shots"></div>
+        </div>
+        <div class="card">
+          <h2>分镜与交付文件</h2>
+          <p id="draftSummary" class="muted" role="status"></p>
+          <div class="toolbar">
+            <button id="checkTiming">检查时间轴</button>
+            <button id="exportShotbook" class="secondary">导出 SHOTBOOK</button>
+            <button id="exportBundle" class="secondary">导出交接包</button>
+            <button id="saveShotbook" class="secondary" data-local hidden>保存本地草稿</button>
+          </div>
+          <p id="shotStatus" class="status" role="status"></p>
+          <details class="manage">
+            <summary>查看当前风格规格</summary>
+            <div id="productionStyle" class="markdown"></div>
+          </details>
+          <details class="manage">
+            <summary>定稿后处理声音</summary>
+            <p>保存画面版本，单独处理声音与 BGM 闪避。122 BPM 按实际选定的配乐核实，先保证口播清楚。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section id="qa" hidden>
+      <div class="page-heading"><h2>渲染与验证门 B</h2>
+        <p>画面冻结后单独做混音，再串行渲染。留存字幕、成片检查结果与安全区截帧，最后人工终审。</p>
+      </div>
+      <div class="columns">
+        <div class="card">
+          <h2>交付字幕 · 逐字核对</h2>
+          <label for="truth">口播稿原文</label><textarea id="truth" rows="5"></textarea>
+          <label for="hypothesis">SRT 字幕或纯文本</label><textarea id="hypothesis" rows="5"></textarea>
+          <button id="compare" class="primary-gap">比较字幕</button>
+          <p id="diffResult" class="status" role="status"></p>
+        </div>
+        <div class="card">
+          <h2>成片指标</h2>
+          <p id="qaHelp" class="muted">本地 Python 可运行成片检测。门 B 还需要核对眼部、底部字幕安全区及最终画面。</p>
+          <div data-local hidden>
+            <label for="mp4">MP4 文件的本地路径</label><input id="mp4" placeholder="/path/to/output.mp4">
+            <p class="muted">脚本量测帧时间戳、流时长差与综合响度。请保留输出和人工安全区审核记录。</p>
+            <button id="verify" class="primary-gap">运行成片校验</button>
+            <pre id="verifyResult" role="status"></pre>
+          </div>
+        </div>
+      </div>
+      <details class="flow-guide">
+        <summary>验收顺序与证据</summary>
+        <ol>
+          <li>字幕对确认稿核对为零字符差异。页面忽略标点、空白与大小写，术语和数字须逐字核对。</li>
+          <li>抽看开场、关键镜头、卡片展开和片尾的截帧，检查眼部和底部字幕安全区。</li>
+          <li>确认 60 fps 恒定帧间隔、音画时长差小于 80 ms。响度按分镜契约的 -16 ± 2 LUFS 检测。</li>
+          <li>人工终审后归档成片、SRT、SHOTBOOK、风格规格、截帧和质检结果。</li>
+        </ol>
+      </details>
+    </section>
+
+    <footer class="toolbar">
+      <a href="https://github.com/wakazhangjiahuang/knowledge-video-style-studio/tree/main/phase-b">阶段 B 源码与运行说明</a>
+    </footer>
+  </main>
+</body>
+</html>

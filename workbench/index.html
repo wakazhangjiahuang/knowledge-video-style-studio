@@ -3,28 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>知识口播工作台</title>
+  <title>参考片与风格规格 · 知识口播工作台</title>
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./jiyu-theme.css">
+  <link rel="stylesheet" href="./pipeline.css">
   <script src="./markdown.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
-<body>
+<body data-phase="a">
   <header class="masthead">
     <div class="wrap masthead-inner">
-      <a class="brand" href="#kb">知识口播工作台</a>
+      <a class="brand" href="../">知识口播工作台</a>
       <span id="mode" class="mode" role="status">正在读取模板</span>
     </div>
   </header>
   <main class="wrap">
-    <nav aria-label="工作台功能">
-      <button data-tab="kb" aria-current="page">风格库</button>
-      <button data-tab="shotbook">分镜编排</button>
-      <button data-tab="qa">字幕与成片校验</button>
-      <button data-tab="handoff">Skill 交接</button>
+    <nav class="stage-nav" aria-label="阶段导航">
+      <a href="./" aria-current="page">阶段 A · 风格建模</a>
+      <a href="../pipeline/">阶段 B · 口播生产</a>
     </nav>
     <section id="kb">
-      <div class="page-heading hero"><h1>风格档案</h1><p>查看同一风格的样例视频、标准文件和源稿，再选用风格编排分镜。</p></div>
+      <div class="page-heading hero">
+        <h1>阶段 A · 参考片与风格规格</h1>
+        <p>从样片提取视觉约束，独立冷启动验证，再把可复用的风格交给阶段 B。</p>
+      </div>
+      <details class="flow-guide">
+        <summary>阶段 A 操作与验收</summary>
+        <ol>
+          <li><strong>取证。</strong> 用 Gemini 读取音视频并用 ffprobe 实测。GPT 路线先准备关键帧、切点表、字幕，再反推规格。</li>
+          <li><strong>写规格。</strong> 记录 HEX、字体、安全区、相对动效与卡型菜单。把时间点、镜头数和文案留给下一条新稿。</li>
+          <li><strong>验证门 A。</strong> 用无历史上下文的新窗口，仅导入风格规格和一条陌生 20 秒稿。核对能否生成合法分镜和可渲染 HTML，逐条记下证据或待补项。</li>
+        </ol>
+        <div class="toolbar">
+          <a href="../downloads/stage-a-style-kit.zip" download>下载阶段 A 工具包</a>
+          <a href="../downloads/knowledgevideopipelinearchitecturea4.pdf">查看原架构图</a>
+        </div>
+      </details>
       <div class="library">
         <aside class="card">
           <label for="styleSearch">查找风格</label>
@@ -38,7 +52,7 @@
             <button class="secondary" id="toggleEditor" aria-expanded="false" aria-controls="styleEditor">编辑 Markdown</button>
           </div>
           <div class="toolbar">
-            <button id="useStyle">用此风格编排分镜</button>
+            <button id="useStyle" data-after-load disabled>将当前风格带入阶段 B</button>
             <button class="secondary" id="exportStyle">导出 Markdown</button>
           </div>
           <section id="styleSamples" class="style-samples" hidden>
@@ -66,84 +80,24 @@
             </div>
           </details>
           <div class="toolbar"><button class="secondary" id="saveStyle" data-local hidden>保存到本地模板库</button></div>
+          <details class="manage">
+            <summary>接收阶段 B 回传</summary>
+            <label for="importFile">导入交接包或 SHOTBOOK.json</label>
+            <input type="file" id="importFile" accept=".json,application/json">
+            <p id="handoffStatus" class="status" role="status"></p>
+          </details>
+          <details class="manage" data-local hidden>
+            <summary>提交模板到本地 Git</summary>
+            <label for="commitMessage">本地模板提交说明</label>
+            <input id="commitMessage" value="chore: update style templates">
+            <button id="commit" class="secondary primary-gap">提交模板</button>
+            <p id="commitStatus" class="status" role="status"></p>
+          </details>
           <p id="styleStatus" class="status" role="status"></p>
         </article>
       </div>
     </section>
 
-    <section id="shotbook" hidden>
-      <div class="page-heading"><h1>分镜编排</h1><p>先用口播关键词标记镜头，再按实测音频填写毫秒时间。</p></div>
-      <div class="columns">
-        <div class="card">
-          <h2>口播与资料</h2>
-          <label for="projectId">项目 ID</label><input id="projectId" placeholder="例如 procreate-lesson-01">
-          <label for="shotStyle">风格 ID</label><input id="shotStyle">
-          <label for="script">口播稿原文</label><textarea id="script" rows="6"></textarea>
-          <label for="sources">资料源与素材引用</label><textarea id="sources" rows="5"></textarea>
-          <details class="manage">
-            <summary>音频与画布</summary>
-            <label for="audioPath">音频文件或素材引用</label><input id="audioPath">
-            <label for="audioDuration">音频时长（秒）</label><input id="audioDuration" type="number" min="0" step="any">
-            <label class="check"><input id="aligned" type="checkbox"> 已核对字幕与口播稿</label>
-            <div id="canvasSize" class="muted"></div>
-          </details>
-          <div class="toolbar">
-            <button id="exportShotbook">导出 SHOTBOOK</button>
-            <button class="secondary" id="saveShotbook" data-local hidden>保存本地草稿</button>
-          </div>
-          <p id="shotStatus" class="status" role="status"></p>
-        </div>
-        <div class="card">
-          <div class="detail-heading"><h2>镜头</h2><button class="secondary" id="addShot">新增镜头</button></div>
-          <div id="shots"></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="qa" hidden>
-      <div class="page-heading"><h1>字幕与成片校验</h1></div>
-      <div class="columns">
-        <div class="card">
-          <h2>字幕字符错误率</h2>
-          <label for="truth">口播稿原文</label><textarea id="truth" rows="5"></textarea>
-          <label for="hypothesis">识别文本</label><textarea id="hypothesis" rows="5"></textarea>
-          <button id="compare" class="primary-gap">比较字幕</button>
-          <p id="diffResult" class="status" role="status"></p>
-        </div>
-        <div class="card">
-          <h2>成片指标</h2>
-          <p id="qaHelp" class="muted">使用本地 Python 工作台检查文件帧率、音轨、音画时长差与电平。</p>
-          <div data-local hidden>
-            <label for="mp4">MP4 文件的本地路径</label><input id="mp4" placeholder="/path/to/output.mp4">
-            <button id="verify" class="primary-gap">运行成片校验</button>
-            <pre id="verifyResult" role="status"></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="handoff" hidden>
-      <div class="page-heading"><h1>Skill 交接</h1><p>交接包含当前风格全文、分镜、口播稿和资料引用。随项目单独交付引用到的媒体文件。</p></div>
-      <div class="columns">
-        <div class="card">
-          <h2>导出与导入</h2>
-          <button id="exportBundle">导出交接包</button>
-          <label for="importFile">导入交接包或 SHOTBOOK.json</label>
-          <input type="file" id="importFile" accept=".json,application/json">
-          <p id="handoffStatus" class="status" role="status"></p>
-        </div>
-        <div class="card">
-          <h2>仓库维护</h2>
-          <p>模板源文件在 <code>templates/&lt;style_id&gt;/style_spec.md</code>。工作台与本地 MCP 使用同一目录。</p>
-          <p><a href="https://github.com/wakazhangjiahuang/knowledge-video-style-studio#readme">查看安装与维护说明 ↗</a></p>
-          <div data-local hidden>
-            <label for="commitMessage">本地模板提交说明</label><input id="commitMessage" value="chore: update style templates">
-            <button id="commit" class="secondary primary-gap">提交模板到本地 Git</button>
-            <p id="commitStatus" class="status" role="status"></p>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 </body>
 </html>

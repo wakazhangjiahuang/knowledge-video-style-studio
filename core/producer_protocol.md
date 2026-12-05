@@ -1,5 +1,7 @@
 # 阶段 B 核心生产协议（SSOT）
-1. 声先于画：先获取完整音频轨并用 `faster-whisper` 切出毫秒时间戳。
-2. 字幕真值对齐：以用户《口播稿原文》为准做对齐，通过 `scripts/align_subtitles.py` 校验（CER <= 1%）。
-3. 动态选卡编排：通过 `style-kb-mcp` 读取 `style_spec.md`，按口播语义动态选配卡型生成 `SHOTBOOK.json`。
-4. 确定性渲染与验证：单条串行调用 HyperFrames（8GB 内存优先 2D），完成后跑 `scripts/verify_video.py` 验收并 `git commit`。
+
+1. 从阶段 A 交接的 `style_spec.md` 读取视觉约束和卡型菜单。以新确认稿、可追溯素材和完整真实音轨建立项目。
+2. 用词级毫秒时间辅助定位，再按确认稿校订最终字幕。未实测的时间填 `null`，用关键词标记。
+3. 按新稿语义选卡，填写 SHOTBOOK。镜头覆盖范围和音轨依据应能回查；画面定稿后单独处理 BGM 和声效。
+4. 用 HyperFrames 串行渲染。验收成片要复核输出字幕的字符差异、恒定 60 fps、音画时长差 < 80 ms 和 -16±2 LUFS，另作安全区截帧与人工终审。
+5. 归档最终成片、字幕、SHOTBOOK、使用的风格、量测记录及截帧。工作台与 Skill 共用仓库 [交接契约](../adapters/references/workbench-handoff.md)。

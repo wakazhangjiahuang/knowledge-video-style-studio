@@ -1,13 +1,12 @@
-# 知识口播风格库与交互工作台
+# 知识口播视频生产工作台
 
-工作台用于从完整风格规格选定卡型、编排知识口播分镜，并把当前风格、口播原文、资料引用和分镜交给 Codex Skill。提供 `capsule_list` 和 `magazine_collage` 两套预置模板，以及参考视频试跑档案。
+阶段 A 负责参考片取证、风格规格和冷启动验证。阶段 B 接收新稿和真实音轨，完成分镜、渲染、验证门 B。两阶段共用 `templates/`、SHOTBOOK 契约和本地桥接服务。
 
-| 入口 | 可以完成 |
-| --- | --- |
-| ChatGPT 私有插件 | 从参考资料提取风格、从口播稿编排分镜、读写可下载的交接文件 |
-| GitHub 网页工作台 | 检索和预览风格，编辑、编排与导入导出，检查文本字幕字符错误率 |
-| Python 本地工作台 | 网页功能，本地保存模板与分镜草稿，检查 MP4 指标，提交风格模板 |
-| `style-kb-mcp` | 列出、读取、保存模板，运行成片质检 |
+| 阶段 | 网页入口 | 源码与独立下载 |
+| --- | --- | --- |
+| A · 参考片与风格规格 | [风格工作台](https://wakazhangjiahuang.github.io/knowledge-video-style-studio/workbench/) | [阶段 A 文件](phase-a/) · [下载 A 工具包](https://wakazhangjiahuang.github.io/knowledge-video-style-studio/downloads/stage-a-style-kit.zip) |
+| B · 动态口播生产 | [生产工作台](https://wakazhangjiahuang.github.io/knowledge-video-style-studio/pipeline/) | [阶段 B 文件](phase-b/) · [下载 B 生产包](https://wakazhangjiahuang.github.io/knowledge-video-style-studio/downloads/stage-b-production-kit.zip) |
+| 共享 | [项目首页](https://wakazhangjiahuang.github.io/knowledge-video-style-studio/) | [A4 架构图](downloads/knowledgevideopipelinearchitecturea4.pdf) · [交接契约](adapters/references/workbench-handoff.md) · [SHOTBOOK Schema](schemas/shotbook.schema.json) |
 
 ## 本地启动
 
@@ -19,7 +18,7 @@ cd knowledge-video-style-studio
 python3 workbench/server.py
 ```
 
-打开 [本地工作台](http://127.0.0.1:8787/)。模板接口为 [API](http://127.0.0.1:8787/api/templates)。
+打开 [本地首页](http://127.0.0.1:8787/)、[阶段 A](http://127.0.0.1:8787/workbench/) 或 [阶段 B](http://127.0.0.1:8787/pipeline/)。模板接口为 [API](http://127.0.0.1:8787/api/templates)。
 
 ```bash
 printf '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n' | python3 mcp_server/style_kb_mcp.py
@@ -41,12 +40,12 @@ codex mcp get style-kb-mcp
 
 ## 使用和维护
 
-1. 在风格库搜索卡型、风格或色板，选择模板后预览、编辑、下载 Markdown 或带入分镜。
-2. 输入项目标识、口播原文与资料引用，逐镜填写卡型和触发词。音频未对齐时可留空两个时间点。导出分镜或在「Skill 交接」下载完整交接包。
-3. 用 Codex `$knowledge-video-style-studio` 读取交接包。将处理后的 JSON 导回同一页面继续编辑。媒体文件按实际引用另交。详见[交接契约](adapters/references/workbench-handoff.md)。
-4. 源模板在 [templates/](templates/)。提交修改前运行 `python3 scripts/build_registry.py` 生成静态索引，再运行 `python3 scripts/build_registry.py --check`。本地工作台的「提交模板到本地 Git」也会重建索引。确认差异后将 `main` 推送到 GitHub。
+1. 从阶段 A 选择或编辑规格，点击「将当前风格带入阶段 B」。需要跨机器时使用导出文件。
+2. 在阶段 B 页面导入交接文件或输入新稿，使用真实音轨对齐。时间缺失的镜头可按关键词交接，等素材齐备后填写。
+3. 在「动态分镜」导出 SHOTBOOK 或完整交接包。用 Codex `$knowledge-video-style-studio` 处理后，导回阶段 B，或在阶段 A 接收回传并核对风格。媒体文件随引用单独交付。
+4. 提交新模板前运行 `python3 scripts/build_registry.py`。更新独立下载包时运行 `python3 scripts/build_phase_packages.py`。下载包中的公共模板为构建时快照，主仓库的 `templates/` 是源文件。
 
-GitHub Pages 使用 **Deploy from a branch → main → /(root)**。网站入口为 [GitHub 网页工作台](https://wakazhangjiahuang.github.io/knowledge-video-style-studio/)。网页的编辑结果通过文件交接，本地服务负责写盘与成片校验。
+GitHub Pages 使用 **Deploy from a branch → main → /(root)**。网站入口为 [项目首页](https://wakazhangjiahuang.github.io/knowledge-video-style-studio/)。网页的编辑结果通过文件交接，本地服务负责写盘与成片校验。
 
 ## 在 ChatGPT 或 Codex 使用
 

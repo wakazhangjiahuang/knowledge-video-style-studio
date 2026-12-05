@@ -1,0 +1,8 @@
+{
+  "module_id": "01_input_and_asr_alignment",
+  "stage": "B1",
+  "purpose": "Generate ASR word timestamps and draft subtitle timing from the approved script. Review cues against the audio before delivery QA.",
+  "upstream_github": [
+    "https://github.com/SYSTRAN/faster-whisper"
+  ]
+}
