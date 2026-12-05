@@ -1,42 +1,25 @@
 ---
 name: knowledge-video-style-studio
-description: Two-phase knowledge talking-head video workflow. Phase A extracts a reusable pure-Markdown style template (style_spec.md) from any uploaded reference video without locking absolute timestamps or card counts. Phase B takes a new talking-head script, source materials, and a style_spec.md to generate a dynamic SHOTBOOK.json, HyperFrames HTML/CSS motion code, and ffprobe QA checks. Use when the user uploads a reference video to make a reusable video style template, wants to produce a talking-head knowledge video in a matched style, or asks to verify rendered video specs and subtitle alignment.
-allowed-tools: execute_bash view_file write_to_file google:show_file
+description: 为知识分享和口播视频从参考素材提取可复用 Markdown 风格，并将新口播稿、资料和风格转为动态 SHOTBOOK 分镜。用于接收知识口播工作台交接包、回传可导入的风格和分镜、生成 HyperFrames 渲染代码或检查已有 MP4 的客观指标。
 ---
-# knowledge-video-style-studio
 
-Turn any reference short video into a reusable pure-Markdown style specification (Phase A), and dynamically compile new talking-head scripts plus source materials into matched-style `SHOTBOOK.json` plans, HyperFrames code, and verified outputs (Phase B).
+# 知识口播风格与分镜
 
-## When to Use
+仓库为 `wakazhangjiahuang/knowledge-video-style-studio`。优先查找当前工作目录中的仓库。MCP 可用时用 `list_style_templates` 和 `get_style_spec` 读取当前本地模板，或按用户给定 ID 从 `templates/<style_id>/style_spec.md` 读取全文。提交或推送按当轮用户范围执行。
 
-- The user uploads a reference video and asks to extract a reusable style template or prompt specification.
-- The user provides a new talking-head script, source materials, and a style template (`style_spec.md`) to plan or generate a knowledge video.
-- The user asks to audit a rendered talking-head video for FPS constancy, A/V sync drift, loudness, scene pacing, or subtitle fidelity against the original script.
+## 从参考视频提取风格
 
-## Phase A: Reference Video to Reusable Style Template
+1. 用仓库 `scripts/analyze_video.py` 取得分辨率、帧率、切点、音画时长和音量指标。缺少可直接检查的图片时，可运行 `scripts/gpt_video_preprocess.py` 生成关键帧拼图与测量 JSON。结合可见证据判断色板、层级、安全区、A/B-roll 分工和卡型。证据不足的镜头动效标记待核。
+2. 按风格规格书体例输出 Markdown。个人安装使用 [内置体例](references/style_spec_template.md)，仓库使用 `adapters/references/style_spec_template.md`。固定视觉规格、相对动效、避坑条件和卡型菜单，保留镜头先后、绝对秒数、卡片数量及具体文案的自由度。
+3. 用另一段约 20 秒的脚本判断规格能否独立选卡和编排。有权入库时，通过 `save_style_template` 或工作台保存到 `templates/<style_id>/style_spec.md`。
 
-Follow these steps when the user uploads a reference video to create a reusable template:
+## 从脚本和风格编排视频
 
-1. Run `scripts/analyze_video.py <video_path>` using `execute_bash` to extract objective metrics (resolution, FPS, video/audio duration, A/V drift, loudness, scene-cut timestamps, and average visual pacing).
-2. Inspect the uploaded video directly to identify its color palette (HEX), typography hierarchy, safe zones (face/eye clearance and bottom subtitle margin), A/B-roll switching rhythm, and recurring visual card archetypes.
-3. Read `references/style_spec_template.md` and compile a standalone pure-Markdown `style_spec.md` file.
-4. Keep visual tokens, safe zones, relative motion delays (for example `+60ms`, `+150ms`), and pitfalls fixed, while keeping absolute timestamps, card counts (`N`), shot order, and copy strictly unfixed so Phase B adapts to any future script.
-5. Verify Gate A mentally and structurally: confirm a cold-start agent with zero prior chat context could use this `style_spec.md` alone on a 20-second unseen script without asking for missing visual rules.
+1. 读取 SHOTBOOK 数据契约。个人安装内置 `references/shotbook_schema.json`，仓库对应 `schemas/shotbook.schema.json`。接受完整交接包或明示的模板、口播稿和资料。分镜卡型由并列、对比、数据高亮、隐喻等语义决定。
+2. 原始口播稿作为字幕文字真值。使用 ASR 对齐时间，保留精确触发词；尚无音频时间戳时用 `start_ms: null` 和 `end_ms: null`。核对前保持 `ground_truth_script_aligned: false`。
+3. 保留项目、风格和镜头 ID，保留 `script_text`、`source_notes`、素材引用、画布及音频字段。输出 `SHOTBOOK.json`。按需产出 HyperFrames 兼容的 HTML/CSS/JS，单条渲染，优先 2D。需要新风格一并回传时输出完整交接包。
+4. 有成片时使用 `verify_video_output` 或仓库 `scripts/verify_video.py`。汇报实际检查的平均帧率、音轨、音画时长差、电平和可选字幕相似度。字幕逐字一致及逐帧恒定需要对应证据。
 
-## Phase B: Dynamic Script + Sources to Matched Video Plan
+## 工作台往返
 
-Follow these steps when the user supplies a new script, source materials, and a `style_spec.md`:
-
-1. Read `references/shotbook_schema.json` and the target `style_spec.md`.
-2. Enforce the audio-first rule: confirm whether the user supplied a complete audio/video track or intends to synthesize speech via external TTS. Never lock absolute shot times before audio timestamps exist; if audio is not yet uploaded, output relative beat anchors tied to exact spoken trigger keywords.
-3. Treat the user's original script as the single ground truth for subtitles (`CER = 0%`). Instruct local `faster-whisper` runs to supply millisecond timestamps only, aligned back onto the original script text.
-4. Dynamically choose card archetypes and item counts (`N`) from the `style_spec.md` menu based on each paragraph's logical structure (parallel points, contrast, data highlight, or metaphor).
-5. Output `SHOTBOOK.json` plus clean HyperFrames-compatible HTML/CSS/JS component code (2D canvas/CSS preferred for 8GB RAM safety, single-render serial execution).
-6. If the user uploads a rendered MP4 for verification, run `scripts/verify_video.py <mp4_path>` (with `--script` and `--srt` when provided) and report objective pass/fail results.
-
-## Gotchas
-
-- Never hardcode absolute timestamps from a reference video into a Phase A `style_spec.md`; record only relative pacing ranges and internal stagger delays.
-- Never trust raw ASR text for Chinese proper nouns or English acronyms; always align timestamps back to the user's ground-truth script.
-- On 8GB RAM machines, instruct local HyperFrames renders to run one video at a time using 2D math/CSS rather than concurrent 3D WebGL canvases.
-- Always remind the user to run `/clear` (or open a fresh session) between visual coding and sound/BGM mixing, and to `git commit` after each approved visual pass.
+[交接契约](references/workbench-handoff.md) 定义 `knowledge-video-handoff.json`。接收时读入完整 `style.content` 和 `shotbook`，核对风格 ID 一致。处理后产出可由工作台导入的同版 JSON 或独立 SHOTBOOK；保留用户的原文、源引用及消耗到的扩展字段，说明媒体是否随包另交。

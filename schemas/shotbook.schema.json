@@ -92,12 +92,20 @@
             "description": "Selected dynamically from style_spec.md card menu"
           },
           "start_ms": {
-            "type": "integer",
-            "minimum": 0
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Null until measured audio timing is available"
           },
           "end_ms": {
-            "type": "integer",
-            "minimum": 1
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "description": "Null until measured audio timing is available"
           },
           "trigger_keyword": {
             "type": "string"
@@ -107,6 +115,14 @@
           }
         }
       }
+    },
+    "script_text": {
+      "type": "string",
+      "description": "Verbatim talking-head script"
+    },
+    "source_notes": {
+      "type": "string",
+      "description": "Source material, notes and media references"
     }
   }
 }

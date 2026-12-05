@@ -1,0 +1,9 @@
+{
+  "name": "知识口播工作台",
+  "repository": "https://github.com/wakazhangjiahuang/knowledge-video-style-studio",
+  "entry": "workbench/index.html",
+  "template_source": "templates",
+  "template_registry": "workbench/templates.json",
+  "local_url": "http://127.0.0.1:8787/",
+  "pages_url": "https://wakazhangjiahuang.github.io/knowledge-video-style-studio/"
+}

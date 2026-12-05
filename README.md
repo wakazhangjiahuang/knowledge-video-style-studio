@@ -1,31 +1,40 @@
-# Knowledge Video Style Studio (SSOT 知识库 + MCP + 独立交互工作台)
+# 知识口播风格库与交互工作台
 
-一套可跨 **Gemini / GPT / Codex / WorkBuddy / Claude Code / Antigravity** 复用的知识口播自动化工程仓库：
-- **阶段 A（建模）**：1 条参考视频 -> 纯自然语言风格模版 `templates/<id>/style_spec.md`（不锁死时间轴、卡片数与文案）
-- **中枢层（SSOT + MCP）**：GitHub 知识库 + 零依赖 stdio MCP 服务（`mcp_server/style_kb_mcp.py`）
-- **阶段 B（生产 + 交互工作台）**：口播稿（字幕真值）+ 资料源 -> 动态 `SHOTBOOK.json` + 本地交互网页工作台（`http://127.0.0.1:8787`）+ HyperFrames 60fps 渲染 + `ffprobe` 硬验
+工作台用于从完整风格规格选定卡型、编排知识口播分镜，并把当前风格、口播原文、资料引用和分镜交给 Codex Skill。内置 `capsule_list` 和 `magazine_collage` 两套模板。
 
-## 目录结构
+| 入口 | 可以完成 |
+| --- | --- |
+| GitHub 网页工作台 | 检索和预览风格，编辑、编排与导入导出，检查文本字幕字符错误率 |
+| Python 本地工作台 | 网页功能，本地保存模板与分镜草稿，检查 MP4 指标，提交风格模板 |
+| `style-kb-mcp` | 列出、读取、保存模板，运行成片质检 |
 
-```text
-├── core/                      # 阶段 A / B 核心协议
-├── templates/                 # 纯自然语言风格知识库（预置 2 套实测样板）
-├── schemas/                   # 动态 SHOTBOOK JSON Schema
-├── adapters/                  # 跨宿主薄适配层（SKILL.md / gpt_instructions.md）
-├── mcp_server/                # 自建轻量 MCP 服务 (style-kb-mcp) 与 mcp.json 模板
-├── workbench/                 # 独立网页交互工作台（index.html + Local-First server.py）
-└── scripts/                   # ffprobe 分析、字幕原稿对齐、验证门 B 与渲染脚本
-```
+## 本地启动
 
-## 一键启动独立网页工作台
+需要 Python 3.9+。调用视频工具时另需 `ffmpeg` 和 `ffprobe`，ASR 与 HyperFrames 按项目需要配置。
 
 ```bash
+git clone https://github.com/wakazhangjiahuang/knowledge-video-style-studio.git
+cd knowledge-video-style-studio
 python3 workbench/server.py
-# 浏览器打开：http://127.0.0.1:8787
 ```
 
-## 一键测试 MCP 服务
+打开 [本地工作台](http://127.0.0.1:8787/)。模板接口为 [API](http://127.0.0.1:8787/api/templates)。
 
 ```bash
 printf '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n' | python3 mcp_server/style_kb_mcp.py
+codex mcp add style-kb-mcp -- python3 "$PWD/mcp_server/style_kb_mcp.py"
+codex mcp get style-kb-mcp
 ```
+
+其他支持 stdio 的客户端可使用 [mcp.json](mcp_server/mcp.json)，将脚本参数改为本机绝对路径。Editroom 配置只适用于安装了 Editroom 的 Apple Silicon Mac。
+
+## 使用和维护
+
+1. 在风格库搜索卡型、风格或色板，选择模板后预览、编辑、下载 Markdown 或带入分镜。
+2. 输入项目标识、口播原文与资料引用，逐镜填写卡型和触发词。音频未对齐时可留空两个时间点。导出分镜或在「Skill 交接」下载完整交接包。
+3. 用 Codex `$knowledge-video-style-studio` 读取交接包。将处理后的 JSON 导回同一页面继续编辑。媒体文件按实际引用另交。详见[交接契约](adapters/references/workbench-handoff.md)。
+4. 源模板在 [templates/](templates/)。提交修改前运行 `python3 scripts/build_registry.py` 生成静态索引，再运行 `python3 scripts/build_registry.py --check`。本地工作台的「提交模板到本地 Git」也会重建索引。确认差异后将 `main` 推送到 GitHub。
+
+GitHub Pages 使用 **Deploy from a branch → main → /(root)**。网站入口为 [GitHub 网页工作台](https://wakazhangjiahuang.github.io/knowledge-video-style-studio/)。网页的编辑结果通过文件交接，本地服务负责写盘与成片校验。
+
+`adapters/SKILL.md` 是 Codex 适配入口。自定义 GPT 的原始指令在 [adapters/gpt_instructions.md](adapters/gpt_instructions.md)，关键帧预处理脚本在 [scripts/gpt_video_preprocess.py](scripts/gpt_video_preprocess.py)。
