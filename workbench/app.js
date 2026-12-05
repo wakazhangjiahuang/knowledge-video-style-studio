@@ -14,6 +14,7 @@ const defaultShotbook = {
 };
 let shotbook = structuredClone(defaultShotbook);
 let selectedStyle = "";
+let selectedDocument = "standard";
 let shotSequence = 0;
 
 function node(tag, text, className) {
@@ -40,7 +41,10 @@ function titleOf(style) {
 function renderStyles() {
   const query = value("styleSearch").trim().toLowerCase();
   const hits = Array.from(styles.values()).filter(style =>
-    [style.style_id, titleOf(style), style.content].some(text => text.toLowerCase().includes(query))
+    [style.style_id, titleOf(style), style.content,
+      ...(style.documents || []).flatMap(doc => [doc.label, doc.content]),
+      ...(style.videos || []).map(video => video.title)
+    ].some(text => text.toLowerCase().includes(query))
   );
   status("styleCount", hits.length ? `${hits.length} 个风格` : "没有找到匹配的风格");
   byId("styleList").replaceChildren(...hits.map(style => {
@@ -53,28 +57,62 @@ function renderStyles() {
 }
 
 function renderSpec(content) {
-  const lines = content.trimEnd().split("\n");
-  const preview = byId("stylePreview");
-  preview.replaceChildren();
-  let paragraph = [];
-  function appendParagraph() {
-    if (paragraph.length) preview.append(node("p", paragraph.join("\n")));
-    paragraph = [];
-  }
-  for (const [index, line] of lines.entries()) {
-    const heading = line.match(/^(#{1,6})\s+(.*)$/);
-    if (heading) {
-      appendParagraph();
-      if (index !== 0 || heading[1] !== "#") {
-        preview.append(node(heading[1].length <= 2 ? "h3" : "h4", heading[2]));
-      }
-    } else if (line.trim()) {
-      paragraph.push(line);
-    } else {
-      appendParagraph();
-    }
-  }
-  appendParagraph();
+  renderMarkdown(byId("stylePreview"), content);
+}
+
+const assetUrl = path => new URL(`../${path}`, location.href).href;
+
+function selectDocument(id) {
+  const style = styles.get(selectedStyle);
+  const original = { id: "standard", label: "标准风格 MD", path: style.path, content: style.content };
+  const documents = [original, ...(style.documents || [])];
+  const match = documents.find(item => item.id === id) || original;
+  selectedDocument = match.id;
+  setEditor(false);
+  byId("toggleEditor").hidden = selectedDocument !== "standard";
+  byId("styleDocuments").replaceChildren(...documents.map(item => {
+    const button = node("button", item.label, "secondary");
+    button.setAttribute("aria-pressed", String(item.id === selectedDocument));
+    button.onclick = () => selectDocument(item.id);
+    return button;
+  }));
+  const link = byId("downloadDocument");
+  link.hidden = !match.path;
+  if (match.path) link.href = assetUrl(match.path);
+  renderSpec(match.content);
+}
+
+function renderVideos(style) {
+  const videos = style.videos || [];
+  byId("styleSamples").hidden = !videos.length;
+  byId("styleVideos").replaceChildren(...videos.map(example => {
+    const card = node("figure", undefined, "video-case");
+    const video = node("video");
+    video.src = assetUrl(example.path);
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.width = example.width;
+    video.height = example.height;
+    video.setAttribute("aria-label", example.title);
+    const info = node("figcaption");
+    info.append(node("h4", example.title));
+    info.append(node("p", `${example.duration_sec} 秒 · ${example.width} × ${example.height} · ${example.fps} fps`, "muted"));
+    const actions = node("div", undefined, "toolbar");
+    const source = node("button", "查看本视频源稿", "secondary");
+    source.onclick = () => {
+      selectDocument(example.document_id);
+      byId("docBar").scrollIntoView({ block: "nearest" });
+      byId("styleDocuments").querySelector('[aria-pressed="true"]')?.focus({ preventScroll: true });
+    };
+    const download = node("a", "下载原视频");
+    download.href = video.src;
+    download.download = "";
+    actions.append(source, download);
+    info.append(actions);
+    card.append(video, info);
+    return card;
+  }));
 }
 
 function selectStyle(id) {
@@ -84,7 +122,8 @@ function selectStyle(id) {
   byId("styleEditor").value = style.content;
   status("styleTitle", titleOf(style));
   status("stylePath", style.path || `templates/${id}/style_spec.md`);
-  renderSpec(style.content);
+  renderVideos(style);
+  selectDocument("standard");
   renderStyles();
   status("styleStatus", "");
 }
@@ -99,7 +138,7 @@ function setEditor(open) {
 function putStyle(id, content) {
   if (!styleIdPattern.test(id)) throw Error("请使用有效的风格 ID。");
   if (typeof content !== "string" || !content.trim()) throw Error("风格 Markdown 不能为空。");
-  styles.set(id, { style_id: id, content });
+  styles.set(id, { ...styles.get(id), style_id: id, content });
   byId("styleSearch").value = "";
   selectStyle(id);
 }
@@ -263,7 +302,9 @@ async function init() {
     }
     library ??= await request("./templates.json");
     for (const style of library.templates) styles.set(style.style_id, style);
-    selectStyle(styles.keys().next().value);
+    const requested = new URLSearchParams(location.search).get("style");
+    const withVideo = library.templates.find(template => template.videos?.length);
+    selectStyle(styles.has(requested) ? requested : (withVideo?.style_id || styles.keys().next().value));
     const local = library.mode === "local";
     status("mode", local ? "本地工作台" : "GitHub 网页工作台");
     for (const control of document.querySelectorAll("[data-local]")) control.hidden = !local;

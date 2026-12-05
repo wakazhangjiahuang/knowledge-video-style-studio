@@ -5,5 +5,41 @@
   "template_source": "templates",
   "template_registry": "workbench/templates.json",
   "local_url": "http://127.0.0.1:8787/",
-  "pages_url": "https://wakazhangjiahuang.github.io/knowledge-video-style-studio/"
+  "pages_url": "https://wakazhangjiahuang.github.io/knowledge-video-style-studio/",
+  "ui": {
+    "template": "jiyu",
+    "source": "https://github.com/wakazhangjiahuang/jiyu-kb-workbench/blob/main/skills/jiyu-knowledge-workbench/assets/templates/jiyu.css",
+    "source_blob": "f4d3ad1471f3138c7bdb390f698ed162d24e4b3e"
+  },
+  "style_evidence": {
+    "magazine_collage": {
+      "documents": [
+        {
+          "id": "ai-editing-truth-source",
+          "label": "视频样例观察稿",
+          "path": "templates/magazine_collage/examples/ai-editing-truth/source.md"
+        }
+      ],
+      "videos": [
+        {
+          "title": "AI 剪辑真相",
+          "path": "templates/magazine_collage/examples/ai-editing-truth/2IZkYCqTwl0OXETM.mp4",
+          "document_id": "ai-editing-truth-source",
+          "duration_sec": 17.96,
+          "width": 1080,
+          "height": 1920,
+          "fps": 60
+        }
+      ]
+    },
+    "capsule_list": {
+      "documents": [
+        {
+          "id": "capsule-list-original",
+          "label": "字体动画提示词原稿",
+          "path": "templates/capsule_list/sources/字体动画提示词.md"
+        }
+      ]
+    }
+  }
 }

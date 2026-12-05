@@ -7,7 +7,7 @@
   --line: #d9cfc1;
   --accent: #923e31;
   --accent-bg: #f6e9df;
-  font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   color: var(--ink);
   background: var(--paper);
 }
@@ -64,4 +64,48 @@ summary { cursor: pointer; color: var(--accent); }
   .library, .columns { grid-template-columns: 1fr; }
   .card { padding: 15px; }
   nav button { padding-inline: 8px; }
+}
+
+.hero { padding: 0 0 17px; }
+.hero h1 { letter-spacing: -.03em; }
+.style-option[aria-pressed="true"], .document-bar button[aria-pressed="true"] {
+  background: var(--subtle);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.style-samples { margin: 15px 0 21px; border-top: 1px solid var(--line); padding-top: 12px; }
+.style-samples h3 { margin: 0 0 9px; font-size: 15px; }
+.video-case {
+  display: grid;
+  grid-template-columns: minmax(120px, 182px) minmax(0, 1fr);
+  gap: clamp(14px, 4vw, 26px);
+  align-items: center;
+  border: 1px solid var(--line);
+  background: var(--subtle);
+  padding: 12px;
+  margin: 0 0 8px;
+}
+.video-case video { width: 100%; height: auto; display: block; background: #18181b; }
+.video-case figcaption h4 { margin: 0 0 6px; font-size: 17px; }
+.video-case figcaption .toolbar { margin-bottom: 0; }
+.document-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; justify-content: space-between; }
+.document-bar .toc { display: flex; gap: 7px; flex-wrap: wrap; }
+#downloadDocument { font-size: 13px; text-decoration-thickness: 1px; }
+.markdown { white-space: normal; line-height: 1.75; }
+.markdown p, .markdown li { white-space: pre-wrap; }
+.markdown h3 { font-size: 20px; border-left: 4px solid var(--accent); padding-left: 12px; margin: 15px 0 7px; }
+.markdown h4 { margin: 22px 0 8px; font-size: 16px; }
+.markdown h5, .markdown h6 { margin: 14px 0 6px; }
+.markdown blockquote { margin: 13px 0; border-left: 2px solid var(--line); padding: 6px 12px; color: var(--muted); }
+.markdown pre { margin: 10px 0 16px; padding: 12px; background: var(--subtle); white-space: pre-wrap; overflow-wrap: anywhere; }
+.markdown code { padding: 1px 3px; background: var(--subtle); }
+.markdown hr { border: 0; border-top: 1px solid var(--line); margin: 18px 0; }
+.table-wrap { overflow-x: auto; margin: 10px 0 18px; }
+.markdown table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.markdown td, .markdown th { border: 1px solid var(--line); text-align: left; vertical-align: top; padding: 7px 9px; }
+.markdown th { background: var(--subtle); }
+@media (max-width: 440px) {
+  .video-case { grid-template-columns: minmax(100px, 124px) minmax(0, 1fr); gap: 10px; }
+  .video-case figcaption .toolbar { display: grid; justify-items: start; }
+  .markdown td, .markdown th { min-width: 86px; }
 }

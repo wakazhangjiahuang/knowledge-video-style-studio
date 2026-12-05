@@ -2,15 +2,16 @@
 """Local HTTP workbench. The GitHub Pages version runs without this process."""
 import json
 import os
+import re
 import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from mcp_server.style_store import ROOT, save_style, style_records, write_text
-from scripts.build_registry import build_registry
+from mcp_server.style_store import ROOT, save_style, write_text
+from scripts.build_registry import build_registry, template_asset, template_library
 
 WORKBENCH = ROOT / "workbench"
 SHOTBOOK = ROOT / "workspace_shotbook.json"
@@ -19,6 +20,8 @@ ASSETS = {
     "index.html": "text/html",
     "app.js": "text/javascript",
     "styles.css": "text/css",
+    "jiyu-theme.css": "text/css",
+    "markdown.js": "text/javascript",
     "templates.json": "application/json",
 }
 
@@ -30,15 +33,18 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
-        self.wfile.write(body)
+        if self.command != "HEAD":
+            self.wfile.write(body)
 
     def send_json(self, code, value):
         self.send_data(code, json.dumps(value, ensure_ascii=False).encode("utf-8"), "application/json")
 
     def do_GET(self):
-        path = urlsplit(self.path).path
+        path = unquote(urlsplit(self.path).path)
         if path == "/api/templates":
-            return self.send_json(200, {"schema_version": 1, "mode": "local", "templates": style_records()})
+            return self.send_json(200, {"schema_version": 1, "mode": "local", "templates": template_library()})
+        if path.startswith("/templates/"):
+            return self.serve_template_asset(path)
         if path == "/api/shotbook":
             data = json.loads(SHOTBOOK.read_text(encoding="utf-8")) if SHOTBOOK.exists() else {"shots": []}
             return self.send_json(200, data)
@@ -47,6 +53,61 @@ class WorkbenchHandler(BaseHTTPRequestHandler):
         if asset in ASSETS:
             return self.send_data(200, (WORKBENCH / asset).read_bytes(), ASSETS[asset])
         self.send_json(404, {"error": "路径不存在。"})
+
+    def do_HEAD(self):
+        self.do_GET()
+
+    def serve_template_asset(self, path):
+        try:
+            asset = template_asset(path.lstrip("/"))
+        except ValueError:
+            return self.send_json(404, {"error": "找不到模板资料。"})
+        if asset.suffix.lower() == ".md":
+            return self.send_data(200, asset.read_bytes(), "text/markdown")
+        if asset.suffix.lower() != ".mp4":
+            return self.send_json(404, {"error": "此文件类型暂不可用。"})
+        size = asset.stat().st_size
+        start, end = 0, size - 1
+        range_value = self.headers.get("Range")
+        if range_value:
+            match = re.fullmatch(r"bytes=(\d*)-(\d*)", range_value)
+            if not match or not any(match.groups()):
+                return self.unsatisfiable_range(size)
+            first, last = match.groups()
+            if first:
+                start = int(first)
+                end = min(int(last), end) if last else end
+            else:
+                start = max(size - int(last), 0)
+            if start > end:
+                return self.unsatisfiable_range(size)
+        remaining = end - start + 1
+        self.send_response(206 if range_value else 200)
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Content-Length", str(remaining))
+        if range_value:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.end_headers()
+        if self.command == "HEAD":
+            return
+        try:
+            with asset.open("rb") as reader:
+                reader.seek(start)
+                while remaining:
+                    chunk = reader.read(min(128 * 1024, remaining))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    remaining -= len(chunk)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
+    def unsatisfiable_range(self, size):
+        self.send_response(416)
+        self.send_header("Content-Range", f"bytes */{size}")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def do_POST(self):
         host = self.headers.get("Host")

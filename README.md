@@ -29,6 +29,15 @@ codex mcp get style-kb-mcp
 
 其他支持 stdio 的客户端可使用 [mcp.json](mcp_server/mcp.json)，将脚本参数改为本机绝对路径。Editroom 配置只适用于安装了 Editroom 的 Apple Silicon Mac。
 
+## 样例、标准文件与原稿
+
+风格档案使用技域模板的主题。网页按风格 ID 展示标准 Markdown、对应样片和源稿，支持播放、在线阅读和下载。
+
+- [商业杂志半调拼贴风](https://wakazhangjiahuang.github.io/knowledge-video-style-studio/workbench/?style=magazine_collage) 对应《AI 剪辑真相》原视频及[样例观察稿](templates/magazine_collage/examples/ai-editing-truth/source.md)。
+- [磨砂玻璃胶囊列表风](https://wakazhangjiahuang.github.io/knowledge-video-style-studio/workbench/?style=capsule_list) 保留[字体动画提示词原稿](templates/capsule_list/sources/字体动画提示词.md)及标准风格规格。
+
+新增样片时，把 MP4 与源稿存入 `templates/<style_id>/examples/<sample_id>/`，在 [workbench.config.json](workbench.config.json) 的 `style_evidence` 将视频的 `document_id` 对应到 Markdown 源稿，再重建索引。
+
 ## 使用和维护
 
 1. 在风格库搜索卡型、风格或色板，选择模板后预览、编辑、下载 Markdown 或带入分镜。

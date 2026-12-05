@@ -4,3 +4,4 @@ __pycache__/
 node_modules/
 *.mp4
 workspace_shotbook.json
+!templates/*/examples/*/*.mp4

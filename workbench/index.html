@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>知识口播工作台</title>
   <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./jiyu-theme.css">
+  <script src="./markdown.js" defer></script>
   <script src="./app.js" defer></script>
 </head>
 <body>
@@ -22,7 +24,7 @@
       <button data-tab="handoff">Skill 交接</button>
     </nav>
     <section id="kb">
-      <div class="page-heading"><h1>风格库</h1><p>查找完整风格规格，选用或编辑后带入分镜。</p></div>
+      <div class="page-heading hero"><h1>风格档案</h1><p>查看同一风格的样例视频、标准文件和源稿，再选用风格编排分镜。</p></div>
       <div class="library">
         <aside class="card">
           <label for="styleSearch">查找风格</label>
@@ -39,7 +41,15 @@
             <button id="useStyle">用此风格编排分镜</button>
             <button class="secondary" id="exportStyle">导出 Markdown</button>
           </div>
-          <div id="stylePreview" class="spec"></div>
+          <section id="styleSamples" class="style-samples" hidden>
+            <h3>视频样例</h3>
+            <div id="styleVideos"></div>
+          </section>
+          <div id="docBar" class="document-bar">
+            <div id="styleDocuments" class="toc" aria-label="风格资料"></div>
+            <a id="downloadDocument" class="secondary" download hidden>下载选中 MD</a>
+          </div>
+          <div id="stylePreview" class="spec markdown"></div>
           <textarea id="styleEditor" aria-label="风格 Markdown" rows="16" hidden></textarea>
           <details class="manage">
             <summary>另存风格或导入 Markdown</summary>
